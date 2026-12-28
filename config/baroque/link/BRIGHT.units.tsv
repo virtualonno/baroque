@@ -1,0 +1,5 @@
+index	unit_path	obj_name	kind	cpp_args	includes	cc_env	cc1_args	zero_pool_fill
+0	src/BRIGHT/bright_main.c	bright_main.o	c	'-nostdinc' '-undef' '-D__sh__' '-D__BIG_ENDIAN__' '-D__GNUC__=2' '-D__GNUC_MINOR__=7' '-D__sh2__' '-D__SH2__'	'src/BRIGHT' 'include' '@sdk0'	SATURN_CC1	'-quiet' '-m2' '-O2' 'unit.i' '-o' 'unit.s'	0
+1	src/BRIGHT/dma_cpu.c	dma_cpu.o	c	'-nostdinc' '-undef' '-D__sh__' '-D__BIG_ENDIAN__' '-D__GNUC__=2' '-D__GNUC_MINOR__=7' '-D__sh2__' '-D__SH2__'	'src/BRIGHT' 'include' '@sdk0'	SATURN_CC1	'-quiet' '-m2' '-O2' 'unit.i' '-o' 'unit.s'	0
+2	src/BRIGHT/scl_color.c	scl_color.o	c	'-nostdinc' '-undef' '-D__sh__' '-D__BIG_ENDIAN__' '-D__GNUC__=2' '-D__GNUC_MINOR__=7' '-D__sh2__' '-D__SH2__'	'src/BRIGHT' 'include' '@sdk0'	SATURN_CC1	'-quiet' '-m2' '-O2' 'unit.i' '-o' 'unit.s'	0
+3	src/BRIGHT/text_renderer.c	text_renderer.o	c	'-nostdinc' '-undef' '-D__sh__' '-D__BIG_ENDIAN__' '-D__GNUC__=2' '-D__GNUC_MINOR__=7' '-D__sh2__' '-D__SH2__'	'src/BRIGHT' 'include' '@sdk0'	SATURN_CC1	'-quiet' '-m2' '-O2' 'unit.i' '-o' 'unit.s'	0

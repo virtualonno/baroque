@@ -2,11 +2,23 @@
 
 A matching decompilation and disassembly of **Baroque** (*バロック*, Sting, May 1998, Sega Saturn, `T-33901G` V1.004) in C and Hitachi SH-2 assembly. One source tree targets all four High-WRAM SH-2 executables (the resident core `AAA.BIN` and the three runtime overlays `BRIGHT.BIN`, `CPK.BIN`, and `BRQ.BIN`) plus the SCSP-DSP effect program (`IN_OUT.EXA`), together with their linked Sega Basic Library, CRI ADX/Cinepak middleware, and Cygnus GNU C runtime units.
 
-The full technical book and matching reference are published at [virtualonno.github.io/baroque](https://virtualonno.github.io/baroque/) ([read the book](https://virtualonno.github.io/baroque/book/program-map.html) · [single-page / print edition](https://virtualonno.github.io/baroque/book/complete.html)).
+Read the technical book and interactive progress reports at [virtualonno.github.io/baroque](https://virtualonno.github.io/baroque/) ([single-page print edition](https://virtualonno.github.io/baroque/book/complete.html)).
 
 ![Matching progress](https://github.com/virtualonno/baroque/blob/pages/assets/progress.png?raw=true)
 
 ![Naming progress](https://github.com/virtualonno/baroque/blob/pages/assets/naming.png?raw=true)
+
+## Source composition and verification
+
+| Measure | Result |
+| --- | --- |
+| Compiled C source units | 474 / 496 (95.6%), including `src/SCSP/in_out.c` |
+| Retained game and middleware `.S` units | 11; classified per span in [docs/assembly.md](docs/assembly.md) |
+| Cygnus GNU C runtime `.S` units | 11 built wrappers backed by `src/shared/cygnus/`; listed in [docs/assembly.md](docs/assembly.md) |
+| Data-only assembly units | 0; synthetic `src/data/` splits: 0 |
+| Hardware intrinsic headers | `include/saturn/sh2.h`, `include/saturn/hw.h`, `include/baroque/sys.h`; retained C directives ledgered in [docs/kept-constructs.md](docs/kept-constructs.md) |
+
+Cold builds reproduce all five declared retail binaries (`BRIGHT.BIN`, `AAA.BIN`, `CPK.BIN`, `BRQ.BIN`, and `IN_OUT.EXA`) byte-exactly with zero differing bytes, and all five pass `+0x100` origin shift verification (5/5 pass; [docs/building.md](docs/building.md), [docs/history.md](docs/history.md)). Deterministic dual-SH2 Sega Saturn emulator parity covers four scenarios (605,861,825 SH-2 instructions, zero undefined-behavior events, exact register/WRAM/VDP1/VDP2/CRAM/SCSP state against the retail disc) exercising all five rebuilt images, with one-byte mutation probes confirming live execution sensitivity in `BRIGHT.BIN`, `BRQ.BIN`, and `IN_OUT.EXA` ([docs/hardware-and-runtime.md](docs/hardware-and-runtime.md)). No original Saturn console hardware capture has been recorded, and `IP.BIN`, `SDDRVSA.TSK`, and the 42 compressed secondary stage overlays (`0x060B8000`) remain outside the build on the retail disc.
 
 ## Builds
 
@@ -20,10 +32,9 @@ The full technical book and matching reference are published at [virtualonno.git
 
 ## State
 
-- All five declared retail images (`BRIGHT.BIN`, `AAA.BIN`, `CPK.BIN`, `BRQ.BIN` — including both embedded SCU-DSP microcode programs — and the SCSP-DSP effect program `IN_OUT.EXA`) link whole objects from source byte for byte with zero retail gap inputs and pass `+0x100` origin shift verification (`5/5` pass; [docs/building.md](docs/building.md), [docs/history.md](docs/history.md)).
-- Linked Sega Basic Library, CRI ADX, Cinepak 1.20, and Cygnus runtime modules are decompiled in `src/AAA/`, `src/CPK/`, `src/BRQ/`, and `src/shared/`, with SH-2 assembly units (`start.S`, `render_pipeline.S`, `adx_unpack.S`, `fixed.S`, `trig.S`, `task_sync.S`, `task_switch.S`, `int_dispatch.S`, `cpk_dsp.S`, the three Hitachi SHC-consistent 15-bit decoder callbacks in `cpk_decode16.S`, and Cygnus arithmetic stubs) inventoried in [docs/assembly.md](docs/assembly.md).
+- Linked Sega Basic Library, CRI ADX, Cinepak 1.20, and Cygnus runtime modules are decompiled in `src/AAA/`, `src/CPK/`, `src/BRQ/`, and `src/shared/`, with the retained SH-2 assembly units (`start.S`, `render_pipeline.S`, `adx_unpack.S`, `fixed.S`, `trig.S`, `task_sync.S`, `task_switch.S`, `int_dispatch.S`, `int_set_vector.S`, `cpk_dsp.S`, the three Hitachi SHC-consistent 15-bit decoder callbacks in `cpk_decode16.S`, and Cygnus arithmetic stubs) inventoried in [docs/assembly.md](docs/assembly.md).
 - Modern-compiler static soundness runs natively under Clang (`saturn` / `cygnus-sh2` 32-bit profile) across all 474 C translation units with zero `strict_aliasing` findings and every remaining static-analyzer diagnostic triaged in [docs/findings.md](docs/findings.md).
-- Matching is a claim about output bytes under the pinned tools, not recovery of original source spelling: where the compiler does not uniquely decide a construct, the C is a reconstruction and descriptive names are chosen here ([docs/names.md](docs/names.md)). Deterministic dual-SH2 Sega Saturn emulator execution has been verified across four scenarios (`605,861,825` total SH-2 instructions, zero undefined-behavior events, exact register/WRAM/VDP1/VDP2/CRAM/SCSP parity against the retail disc) exercising all five rebuilt images (`AAA.BIN`, `CPK.BIN`, `BRIGHT.BIN`, `BRQ.BIN`, and `IN_OUT.EXA`), with one-byte mutation probes confirming live execution sensitivity in `BRIGHT.BIN`, `BRQ.BIN`, and `IN_OUT.EXA` ([docs/hardware-and-runtime.md](docs/hardware-and-runtime.md), [docs/building.md](docs/building.md)). No original Saturn console hardware run has been recorded.
+- Matching is a claim about output bytes under the pinned tools, not recovery of original source spelling: where the compiler does not uniquely decide a construct, the C is a reconstruction and descriptive names are chosen here ([docs/names.md](docs/names.md)).
 - `IP.BIN`, the Motorola 68000 SCSP sound driver (`SDDRVSA.TSK`), the 42 LZSS-compressed secondary SH-2 stage overlays (`BF*.BIN`, `TOWN*.BIN`, `LAB.BIN`, `TRAIN.BIN`, `TURO.BIN` loaded at `0x060B8000`), fonts, sound banks, and `.CAK`/`.ADX` media remain on the reader's retail disc and are catalogued in [docs/formats.md](docs/formats.md).
 
 ## Architecture
@@ -58,7 +69,7 @@ In a public distribution checkout, supply your own pinned Cygnus `2.7-96Q3` tool
 
 ## Technical Book & Documentation
 
-Read the full 17-chapter technical book online at [virtualonno.github.io/baroque](https://virtualonno.github.io/baroque/) ([start at the Program Map](https://virtualonno.github.io/baroque/book/program-map.html) or open the [single-page / print edition](https://virtualonno.github.io/baroque/book/complete.html)), or browse the Markdown chapters directly under [docs/program-map.md](docs/program-map.md):
+Browse the 17-chapter technical book at [virtualonno.github.io/baroque](https://virtualonno.github.io/baroque/) ([single-page print edition](https://virtualonno.github.io/baroque/book/complete.html)), or read the Markdown chapters directly in this repository:
 
 - [docs/program-map.md](docs/program-map.md): multi-CPU Saturn memory map, boot chain, overlay dispatch, executable inventory, and the subsystem index.
 - [docs/building.md](docs/building.md): pinned toolchain hashes (including `cc1-95q3.exe`), per-unit flags, linker scripts, and verification limits.
