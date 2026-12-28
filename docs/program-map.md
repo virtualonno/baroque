@@ -26,6 +26,20 @@ VDP1 provides 512 KiB of VRAM at `0x05C00000` (`0x25C00000` uncached). VDP2 prov
 | SCSP RAM | `0x25A0B000–0x25A5B0FE` | 327,934 B | `TES.BIN` sound areas: `IN_OUT.EXA` DSP (`0x0B000`), DSP work (`0x0C000`), tone banks (`0x10040`, `0x2FFBC`), sequence banks (`0x4EFA0`, `0x4F4A0`, `0x5710C`) |
 | SCSP RAM | `0x25A67000–0x25A7FFFF` | 102,400 B | CRI ADX PCM rings (`0x25A67E80`: 4 × `0x4040` mono SFX + 2 × `0x4040` stereo BGM/FMV -> `0x25A80000`) |
 
+```memory-map
+v1
+title="Baroque High Work RAM partition (0x06000000–0x06100000, 1 MiB)"
+region 0x06000000..0x06001000 label="Saturn BIOS work RAM & vectors" fill=hatch
+region 0x06001000..0x06004000 label="Persistent work RAM + selector (0x06003FFE)" fill=light
+region 0x06004000..0x06056D9C label="Resident AAA.BIN (.text / .data / .bss)" fill=solid
+region 0x06058000..0x060B8000 label="Primary overlay arena (BRIGHT / CPK / BRQ)" fill=light
+region 0x060B8000..0x060F5FCC label="Secondary stage overlay (42 LZSS packs)" fill=light
+region 0x060F5FCC..0x060FC000 label="Master SH-2 stack headroom (SP = 0x060FC000)" fill=none
+region 0x060FC000..0x060FD800 label="VDP1 indirect DMA table (512 x 12 B)" fill=hatch
+arrow from="Resident AAA.BIN (.text / .data / .bss)" to="Primary overlay arena (BRIGHT / CPK / BRQ)" label="aaa_load_disc_file + CSH_Init"
+arrow from="Primary overlay arena (BRIGHT / CPK / BRQ)" to="Secondary stage overlay (42 LZSS packs)" label="aaa_unpack_lzss"
+```
+
 ## Executable inventory
 
 ### Rebuilt primary SH-2 executables

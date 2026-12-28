@@ -33,7 +33,7 @@ Cold builds reproduce all five declared retail binaries (`BRIGHT.BIN`, `AAA.BIN`
 ## State
 
 - Linked Sega Basic Library, CRI ADX, Cinepak 1.20, and Cygnus runtime modules are decompiled in `src/AAA/`, `src/CPK/`, `src/BRQ/`, and `src/shared/`, with the retained SH-2 assembly units (`start.S`, `render_pipeline.S`, `adx_unpack.S`, `fixed.S`, `trig.S`, `task_sync.S`, `task_switch.S`, `int_dispatch.S`, `int_set_vector.S`, `cpk_dsp.S`, the three Hitachi SHC-consistent 15-bit decoder callbacks in `cpk_decode16.S`, and Cygnus arithmetic stubs) inventoried in [docs/assembly.md](docs/assembly.md).
-- Modern-compiler static soundness runs natively under Clang (`saturn` / `cygnus-sh2` 32-bit profile) across all 474 C translation units with zero `strict_aliasing` findings and every remaining static-analyzer diagnostic triaged in [docs/findings.md](docs/findings.md).
+- Modern-compiler static soundness runs natively under Clang (`saturn` / `cygnus-sh2` 32-bit profile) across all 474 C translation units with zero compile errors and zero `strict_aliasing` findings ([docs/build-identities.md](docs/build-identities.md)).
 - Matching is a claim about output bytes under the pinned tools, not recovery of original source spelling: where the compiler does not uniquely decide a construct, the C is a reconstruction and descriptive names are chosen here ([docs/names.md](docs/names.md)).
 - `IP.BIN`, the Motorola 68000 SCSP sound driver (`SDDRVSA.TSK`), the 42 LZSS-compressed secondary SH-2 stage overlays (`BF*.BIN`, `TOWN*.BIN`, `LAB.BIN`, `TRAIN.BIN`, `TURO.BIN` loaded at `0x060B8000`), fonts, sound banks, and `.CAK`/`.ADX` media remain on the reader's retail disc and are catalogued in [docs/formats.md](docs/formats.md).
 

@@ -81,7 +81,7 @@ This test verifies relocation classification and storage ownership. It does not 
 
 ## Modern-compiler soundness
 
-The modern compiler pass is a host-side soundness check, not a replacement build. Clang runs natively via the `saturn` provider's 32-bit big-endian `cygnus-sh2` profile (with Clang Static Analyzer enabled) across all 474 C translation units in `BRIGHT`, `AAA`, `CPK`, `BRQ`, and `IN_OUT` (zero compile errors, zero `strict_aliasing` findings, and all remaining analyzer diagnostics triaged in [findings.md](findings.md)); it must not be used to claim SH-2 bytes, delay slots, or volatile ordering.
+The modern compiler pass is a host-side soundness check, not a replacement build. Clang runs natively via the `saturn` provider's 32-bit big-endian `cygnus-sh2` profile across all 474 C translation units in `BRIGHT`, `AAA`, `CPK`, `BRQ`, and `IN_OUT` with zero compile errors and zero `strict_aliasing` findings; it must not be used to claim SH-2 bytes, delay slots, or volatile ordering.
 
 The soundness review covers:
 
