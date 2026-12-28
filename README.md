@@ -51,7 +51,7 @@ No original disc images, executables, Sega SDK or CRI middleware archives or hea
 
 ### Verifying with `build.sh`
 
-In a public distribution checkout, supply your own pinned Cygnus `2.7-96Q3` tools (`SATURN_CPP`, `SATURN_CC1`, `SATURN_AS`, `SATURN_LD`), the reconstructed `cc1-95q3.exe` (`SATURN_CC1_95Q3`) for the 33 `cpk-95q3-sh` units in `CPK.BIN`, and Cygnus `2.7-96Q3` headers (`SATURN_SDK0`), then run `sh build.sh` (or `sh build.sh --help`) from the root; see [docs/building.md](docs/building.md) for the full environment-variable block, tool SHA-256 digests, and verification limits. `.github/workflows/verify.yml` publishes the committed objdiff match reports from verified local builds without compiling in CI.
+In a public distribution checkout, supply your own pinned Cygnus `2.7-96Q3` tools (`SATURN_CPP`, `SATURN_CC1`, `SATURN_AS`, `SATURN_LD`), the reconstructed `cc1-95q3.exe` (`SATURN_CC1_95Q3`) for the 33 `cpk-95q3-sh` units in `CPK.BIN`, and Cygnus `2.7-96Q3` headers (`SATURN_SDK0`), plus a C99 host compiler (`HOST_CC`, auto-detected from `cc`, `gcc`, `clang`, `zig cc`, or `cl`) to build `config/baroque/build_tool.c`, then run `sh build.sh` (or `sh build.sh --help`, `-j N` / `JOBS=N`) from the root; see [docs/building.md](docs/building.md) for the full environment-variable block, tool SHA-256 digests, and verification limits. `.github/workflows/verify.yml` publishes the committed objdiff match reports from verified local builds without compiling in CI.
 
 ## Layout
 
