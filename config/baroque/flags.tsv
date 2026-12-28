@@ -1,0 +1,497 @@
+program	unit	cc1	cpp	includes	zero pool fill	compiler
+BRIGHT	src/BRIGHT/bright_main.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRIGHT	src/BRIGHT/dma_cpu.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRIGHT	src/BRIGHT/scl_color.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRIGHT	src/BRIGHT/text_renderer.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_cd.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_command.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_file.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_hdr.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_header_fields.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_load.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_open.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_pd.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_playback.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_player.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_ring.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_snd.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_sound_pool.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_stream.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_stream_api.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/adx_unpack.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/audio.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/boot.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/abort.c	["-O2", "-fno-builtin"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/ashiftlt.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/ashiftrt.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/ashiftrt_n.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/atexit.c	["-O2", "-fno-builtin"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/lshiftrt.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/main_ctors.c	["-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/malloc.c	["-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/mallocr.c	["-O2", "-fno-builtin"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/memcmp.c	["-O2", "-fno-builtin"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/memcpy.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/memset.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/raise.c	["-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/sbrkr.c	["-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/sdivsi3.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/signalr.c	["-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/strncmp.c	["-O2", "-fno-builtin"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/strncpy.c	["-O2", "-fno-builtin"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/syscalls.c	["-O2", "-fno-builtin"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/trap.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/cygnus/udivsi3.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/gfs_util.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/image_end.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/render_params.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/render_pipeline.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/cdc/cdc_drive.c	["-m2", "-O2", "-O0"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/cdc/cdc_file.c	["-m2", "-O2", "-O0"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/cdc/cdc_filter.c	["-m2", "-O2", "-O0"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/cdc/cdc_host.c	["-m2", "-O2", "-O0"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/cdc/cdc_play.c	["-m2", "-O2", "-O0"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/cdc/cdc_sector.c	["-m2", "-O2", "-O0"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/cdc/cdc_status.c	["-m2", "-O2", "-O0"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/dma/csh.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/dma/dma.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/dma/dma_channel.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/dma/dma_copy.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/dma/dma_halfword.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/dma/dma_interrupt.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/dma/dma_result.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/dma/dma_scu.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/dma/dsp.c	["-m2", "-O2", "-O0"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_access.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_async.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_buffer.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_cd.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_cd_init.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_cd_request.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_cd_server.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_cd_step.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_copy.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_directory.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_drive.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_error.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_file.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_init.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_iso.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_mount.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_partition.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_poll.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_prepare.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_read.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_reader.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_record.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_source.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_transfer.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_volume.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/gfs/gfs_work.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/int/int_dispatch.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/int/int_entries.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/int/int_set_vector.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/int/int_vector.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/per/per.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/per/per_frame.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/per/per_sample.c	["-m2", "-O2", "-O0"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/scl/scl_color.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/scl/scl_config.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/scl/scl_display.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/scl/scl_map.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/scl/scl_page.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/scl/scl_plane.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/scl/scl_plane_copy.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/scl/scl_rotation.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/scl/scl_schedule.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/scl/scl_scroll.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/scl/scl_table.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/scl/scl_transfer.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/snd/snd.c	["-m2", "-O2", "-O0"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/spr/spr.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/spr/spr_close.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/spr/spr_command.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/spr/spr_display.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/spr/spr_dma.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/spr/spr_init.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/sys/fixed.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/sys/task_start.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/sys/task_switch.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/sys/task_sync.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/sbl/sys/trig.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/scene.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/scl_util.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+AAA	src/AAA/start.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/bup_rtc.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/cpk/cpk_bits.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_byte_time.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_channels.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_codebook.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_complete_disp.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_copy.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_create_memory.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_create_stream.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_debug.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_debug_buffer.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_debug_log.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_decode16.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/cpk/cpk_destroy_memory.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_destroy_stream.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_disp_time.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_dispatch.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_draw.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_dsp.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/cpk/cpk_elapsed_samples.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_err.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/cpk/cpk_execute.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_fill_words.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_finish.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_frame.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_frame_ready.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_frt.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_jobs.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_key.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_lib.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_load.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_memory.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_memory_load.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_mng.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/cpk/cpk_move.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_move_words.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_pcm_bridge.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/cpk/cpk_play_times.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_preload_header.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_raw.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_rotate.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_run_jobs.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_serial.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_single_batch.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_slave.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_slave_loop.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_slave_start.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_snd.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/cpk/cpk_status.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_stock.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_stream.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_stream_alloc.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_stream_preload.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_stream_read.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_stream_stock.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_stream_task.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_tables.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_task.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_time_scale.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_timer.c	["-m2", "-O2", "-fno-omit-frame-pointer"]	[]	["include", "@sdk0"]	true	cc1_95q3
+CPK	src/CPK/cpk/cpk_transfer.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cpk/cpk_write_buffer.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	true	-
+CPK	src/CPK/cygnus/dp_bit.c	["-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/cygnus/fp_bit.c	["-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/cygnus/lshrdi3.c	["-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/cygnus/muldi3.c	["-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/cygnus/mulsi3.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/dma_copy.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/dma_cpu.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/backup_helpers.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/backup_resume.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/backup_save.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/menu_buttons.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/menu_options.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/menu_prompts.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/movie_bup_util.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/movie_display.c	["-m2", "-O2", "-O0"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/movie_display.commands.c	["-m2", "-O2", "-O0"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/movie_display.rotation.c	["-m2", "-O2", "-O0"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/movie_main.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/movie_mem.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/movie_menu.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/movie_pixels.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/movie_records.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/movie_slots.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/movie_spr.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/movie_vdp.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/name_controls.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/name_display.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/name_entry.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/record_view.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/slot_actions.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/movie/slot_select.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+CPK	src/CPK/overlay_tail.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/combat/contact_damage.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/combat/contact_message.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/combat/hit_response.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/combat/item_contact.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/combat/item_hit.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/combat/knockback.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/combat/queued_hits.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/combat/status.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/combat/status_effects.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/combat/status_marker.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/combat/status_tick.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/actor_script.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/actor_setup.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/dialog_sequence.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/dispatch.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/floor_position.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/motion.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/nearest_in_arc.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/pool.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/pursuit.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/radius_search.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/retreat.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/rotate_offset.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/shape_queries.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/spawn.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/spawn_rooms.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/state.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/target.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/turn.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/core/visibility.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/burst_charge.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/burst_effects.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/burst_pair.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/compound_effect.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/drop_effect.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/effects.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/hit_burst.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/hit_flare.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/hit_scatter.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/hit_spokes.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/impact_projectile.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/lift_effect.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/lift_ring.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/lift_spokes.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/paired_ring.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/radial_spark.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/ring_effect.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/ring_emitter.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/ring_shard.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/scatter_shards.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/scatter_trail.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/sweeping_effect.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/wave_fragments.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/wave_sequence.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/effect/wave_trail.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/item/equipment_roll.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/item/item_flags.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/item/item_transfer.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/item/item_trap.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/item/item_updates.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/item/launch_item.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/item/object_equipment.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/item/thrown_item.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/item/thrown_weapon.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/bouncing_pair.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/debris.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/debris_burst.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/drain_ring.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/drifting_fan.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/drifting_mesh.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/expanding_particle.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/fade_start.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/fan_ray.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/flash.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/flutter.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/lift_columns.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/particle_burst.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/rising_flash.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/rising_mote.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/scale_sequence.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/trail_marker.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/actor/particle/trail_pair.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_accessory.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_alternate.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_area_effects.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_attribute_keys.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_conversion.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_drain.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_equipment.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_floor_drop.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_gather.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_initialize_item.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_inventory_tick.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_item_targets.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_item_timers.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_pulse.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_refresh.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_room_conversion.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_scatter.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_scatter_inventory.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_siphon.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_spoil.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_trap_items.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_warp.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_warp_targets.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/brq_weapon_stats.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/bup_rtc.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/cygnus/dp_bit.c	["-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/cygnus/fp_bit.c	["-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/cygnus/muldi3.c	["-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/cygnus/mulsi3.S	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/cygnus/wide_integer.c	["-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/discard_item.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/entity.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/equipment_read.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/equipped_effect.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/event_script.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/fade.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/floor_result.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/floor_setup.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/game_loop.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/heal_room.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/initial_sprites.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/input_poll.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/input_sync.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/inventory.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/inventory_pickup.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/inventory_reserve.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/inventory_reset.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/item_key_lookup.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/item_roll.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/main.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/mark_inventory.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/movie_dialogs.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/movie_sequence.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/apply_to_equipment.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/area_items.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/area_recovery.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/consume_equipment.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/duplicate.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/experience.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/floor_exit.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/item_activation.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/item_cures.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/item_gambles.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/item_hits.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/item_use.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/launched_item.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/level_gain.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/level_items.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/melee.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/menu_actions.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/recovery.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/selected_item.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/spawn_selection.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/traps.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/update.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/player/vitals.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/random_item.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/random_range.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/actor.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/actor_frame.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/actor_links.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/bg_map.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/bg_plane.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/bg_upload.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/erode_sprite.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/fixture_init.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/floor_item.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/frame_setup.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/lighting.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/linked_sprite.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/palette.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/sprite_region.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/sprite_staging.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/tiles.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/visible_mesh.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/visible_tiles.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/render/windows.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/save/backup.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/save/load_player.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/save/load_state.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/save/records.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/save/save_options.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/save/transfer.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/scatter_room.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/scl_color.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/script_vm.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/script_wait.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/sequence_callbacks.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/text_alignment.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/text_renderer.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/texture_pack.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/attribute_action.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/attribute_apply.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/attribute_pair.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/attribute_target.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/close_overlay.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/digits.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/equip_attribute.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/equipment_feedback.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/equipment_targets.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/full_restore.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/give_item.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/hud.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/identify_next.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/inventory_menu.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/inventory_page.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/inventory_setup.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/inventory_sort.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/invert_vitals.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_browse.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_category.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_choice.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_condition.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_condition_cycle.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_cycle.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_cycle_start.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_details.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_dispatch.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_exchange.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_feedback.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_flag_queries.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_full_restore.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_launch_check.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_limit_recovery.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_overlay.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_pair_check.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_prompts.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_recovery_roll.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_removal.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_resets.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_results.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_selection.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_target_choice.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_transform.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/item_use_mode.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/map.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/movie_stats.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/overlay_text.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/pair_result.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/prompt_window.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/random_transform.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/selected_name.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/split_attribute.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/stat_restore.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/status_panel.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/timed_prompt.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/transform_roll.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/ui/unequip.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/unarmed_effect.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/util.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/work_area.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/actor_contact.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/collision.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/connecting_room.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/contact_slots.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/fixture_sides.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/fixture_sparks.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/fixture_variants.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/fixtures.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/geometry_contact.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/grid_contact.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/grid_corners.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/junctions.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/mesh_contact.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/neighbor_tiles.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/place_room.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/pulsing_fixture.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/room_chain.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/room_filter.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/room_fits.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/room_marker.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/room_setup.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/rooms.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/route.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+BRQ	src/BRQ/world/tile_probe.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
+IN_OUT	src/SCSP/in_out.c	["-m2", "-O2"]	[]	["include", "@sdk0"]	false	-
