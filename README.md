@@ -2,6 +2,8 @@
 
 A matching decompilation and disassembly of **Baroque** (*バロック*, Sting, May 1998, Sega Saturn, `T-33901G` V1.004) in C and Hitachi SH-2 assembly. One source tree targets all four High-WRAM SH-2 executables (the resident core `AAA.BIN` and the three runtime overlays `BRIGHT.BIN`, `CPK.BIN`, and `BRQ.BIN`) plus the SCSP-DSP effect program (`IN_OUT.EXA`), together with their linked Sega Basic Library, CRI ADX/Cinepak middleware, and Cygnus GNU C runtime units.
 
+The full technical book and matching reference are published at [virtualonno.github.io/baroque](https://virtualonno.github.io/baroque/) ([read the book](https://virtualonno.github.io/baroque/book/program-map.html) · [single-page / print edition](https://virtualonno.github.io/baroque/book/complete.html)).
+
 ![Matching progress](https://github.com/virtualonno/baroque/blob/pages/assets/progress.png?raw=true)
 
 ![Naming progress](https://github.com/virtualonno/baroque/blob/pages/assets/naming.png?raw=true)
@@ -54,11 +56,13 @@ In a public distribution checkout, supply your own pinned Cygnus `2.7-96Q3` tool
 | `config/baroque/` | Per-program build metadata and verification tables. |
 | `docs/` | Architecture chapters, subsystem references, binary formats, findings, and forensic appendices. |
 
-## Documents
+## Technical Book & Documentation
 
+Read the full 17-chapter technical book online at [virtualonno.github.io/baroque](https://virtualonno.github.io/baroque/) ([start at the Program Map](https://virtualonno.github.io/baroque/book/program-map.html) or open the [single-page / print edition](https://virtualonno.github.io/baroque/book/complete.html)), or browse the Markdown chapters directly under [docs/program-map.md](docs/program-map.md):
+
+- [docs/program-map.md](docs/program-map.md): multi-CPU Saturn memory map, boot chain, overlay dispatch, executable inventory, and the subsystem index.
 - [docs/building.md](docs/building.md): pinned toolchain hashes (including `cc1-95q3.exe`), per-unit flags, linker scripts, and verification limits.
 - [docs/build-identities.md](docs/build-identities.md): compiler personalities, SH-2 ABI, literal pools, BSS shiftability, and modern-compiler soundness.
-- [docs/program-map.md](docs/program-map.md): multi-CPU Saturn memory map, boot chain, overlay dispatch, executable inventory, and the subsystem index.
 - [docs/stage-overlays.md](docs/stage-overlays.md): the three-tier load chain, all 42 compressed stage packs, LZSS framing, and secondary-image layout.
 - [docs/hardware-and-runtime.md](docs/hardware-and-runtime.md): SH-2, SMPC, CD-Block/GFS, SCU, VDP1/VDP2, SCSP, and deterministic runtime-proof contracts.
 - [docs/formats.md](docs/formats.md): retail disc filesystem inventory, `IP.BIN`, `SDDRVSA.TSK`/`TES.BIN`, LZSS codecs, stage overlays, text/UI formats, ADX/FILM containers, and Backup RAM records.
@@ -67,7 +71,15 @@ In a public distribution checkout, supply your own pinned Cygnus `2.7-96Q3` tool
 - [docs/kept-constructs.md](docs/kept-constructs.md): the complete ledger of retained SH-2, SCU-DSP, SCSP-DSP, runtime, alignment, volatile, and compiler-shaped constructs.
 - [docs/assembly.md](docs/assembly.md): per-span provenance for every SH-2 assembly unit and Cygnus runtime archive member.
 - [docs/findings.md](docs/findings.md): code-verified retail bugs, unreached audio debug routines, orphaned disc binaries, and compiler forensics.
-- [docs/systems/](docs/systems/): focused engineering chapters indexed in [docs/program-map.md](docs/program-map.md).
+
+### Subsystem chapters
+
+- [Boot and overlays](docs/systems/boot-and-overlays.md)
+- [Rendering and VDP1/VDP2](docs/systems/rendering-and-vdp.md)
+- [Dungeon generation](docs/systems/dungeon-generation.md)
+- [Actors and combat](docs/systems/actors-and-combat.md)
+- [Audio and CRI ADX](docs/systems/audio-and-adx.md)
+- [Cinepak and movies](docs/systems/cinepak-and-movies.md)
 
 ## Licence
 
