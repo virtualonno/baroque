@@ -1,0 +1,108 @@
+{
+  "schema": "saturn.overlay_verification.v1",
+  "target": "baroque-secondary-stage",
+  "expected_final_pc": 100806762,
+  "max_instructions": 10000,
+  "overlays": [
+    {
+      "name": "TOWN.BIN",
+      "compressed_bytes": 59336,
+      "expanded_bytes": 153424,
+      "setup": 101558544,
+      "final_pc": 100806762,
+      "instructions": 10000,
+      "ub_count": 0,
+      "stopped": false,
+      "verdict": "pass"
+    },
+    {
+      "name": "TOWN00.BIN",
+      "compressed_bytes": 57520,
+      "expanded_bytes": 147324,
+      "setup": 101552272,
+      "final_pc": 100806762,
+      "instructions": 10000,
+      "ub_count": 0,
+      "stopped": false,
+      "verdict": "pass"
+    },
+    {
+      "name": "TOWN01.BIN",
+      "compressed_bytes": 54946,
+      "expanded_bytes": 140308,
+      "setup": 101546528,
+      "final_pc": 100806762,
+      "instructions": 10000,
+      "ub_count": 0,
+      "stopped": false,
+      "verdict": "pass"
+    },
+    {
+      "name": "TOWN02.BIN",
+      "compressed_bytes": 53852,
+      "expanded_bytes": 137324,
+      "setup": 101543696,
+      "final_pc": 100806762,
+      "instructions": 10000,
+      "ub_count": 0,
+      "stopped": false,
+      "verdict": "pass"
+    },
+    {
+      "name": "TOWN03.BIN",
+      "compressed_bytes": 54470,
+      "expanded_bytes": 137712,
+      "setup": 101543232,
+      "final_pc": 100806762,
+      "instructions": 10000,
+      "ub_count": 0,
+      "stopped": false,
+      "verdict": "pass"
+    },
+    {
+      "name": "TOWN04.BIN",
+      "compressed_bytes": 53368,
+      "expanded_bytes": 134728,
+      "setup": 101540400,
+      "final_pc": 100806762,
+      "instructions": 10000,
+      "ub_count": 0,
+      "stopped": false,
+      "verdict": "pass"
+    },
+    {
+      "name": "TOWN05.BIN",
+      "compressed_bytes": 57050,
+      "expanded_bytes": 144744,
+      "setup": 101548992,
+      "final_pc": 100806762,
+      "instructions": 10000,
+      "ub_count": 0,
+      "stopped": false,
+      "verdict": "pass"
+    },
+    {
+      "name": "TOWN06.BIN",
+      "compressed_bytes": 56424,
+      "expanded_bytes": 144340,
+      "setup": 101549440,
+      "final_pc": 100806762,
+      "instructions": 10000,
+      "ub_count": 0,
+      "stopped": false,
+      "verdict": "pass"
+    },
+    {
+      "name": "TOWN07.BIN",
+      "compressed_bytes": 55938,
+      "expanded_bytes": 141760,
+      "setup": 101546160,
+      "final_pc": 100806762,
+      "instructions": 10000,
+      "ub_count": 0,
+      "stopped": false,
+      "verdict": "pass"
+    }
+  ],
+  "verdict": "pass"
+}

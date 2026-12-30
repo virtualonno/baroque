@@ -85,6 +85,12 @@ The first 72 bytes are a `BrqFixtureSet`. Its leading 16 bytes are the embedded 
 
 `TRAIN.BIN` is the explicit multi-set case: it contains four consecutive `BrqFixtureSet` records. The training-floor selector in `src/BRQ/work_area.c` advances `g_brq_fixtures` by record count, so a loader that assumes one header per file loses the deeper training-floor fixtures.
 
+The native Saturn overlay verifier now exercises the retail resident and
+setup callback boundary for every town pack. `TOWN.BIN` and
+`TOWN00.BIN` through `TOWN07.BIN` all decompress, run 10,000 SH-2
+instructions, avoid undefined behavior, remain resident, and converge at
+`0x0602306a`.
+
 ## What the stages contribute
 
 The 42 files contain the floor-specific half of the actor/fixture runtime. Across the survey, stage `spawns[].create` pointers are local to the decompressed image, while some fixture constructors intentionally point back into `BRQ.BIN`. Repeated actor and fixture bodies are byte-identical after relocation across many floors; the disc format therefore behaves as a linked per-floor selection of a shared actor pool, not as 42 independent high-level programs.
@@ -125,3 +131,5 @@ The 42 files contain the floor-specific half of the actor/fixture runtime. Acros
 The primary overlay and secondary stage arenas overlap in address space by design: the stage image is loaded into the high end of the `BRQ` arena after `BRQ.BIN` is resident, and its maximum extent is checked against the initial master stack boundary.
 
 **Proof:** `docs/formats.md`, `docs/program-map.md`, `src/AAA/audio.c`, `src/AAA/boot.c`, `src/BRQ/sequence_callbacks.c`, `src/BRQ/work_area.c`, `include/baroque/brq_render.h`, and `include/saturn/hw.h` provide the file inventory, decoder, pointers, and memory addresses.
+
+The measured town subset is preserved as [town-overlay-verification.md](town-overlay-verification.md) alongside the verifier command.

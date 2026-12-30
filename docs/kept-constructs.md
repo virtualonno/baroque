@@ -70,7 +70,7 @@ The BRQ family includes the retained actor-model, actor-type, effect-model, effe
 
 ### External disc payloads
 
-`SDDRVSA.TSK` (25,860 B) is Sega's generic Motorola 68000 `Ver- 2.09` sound driver and remains a documented retail payload on the reader's disc rather than counterfeit SH-2 source. (`IN_OUT.EXA` is reconstructed as structured SCSP-DSP C macro data in `src/SCSP/in_out.c` above.)
+`SDDRVSA.TSK` (25,860 B) is Sega's generic Motorola 68000 `Ver- 2.09` sound driver. Its reachable paths have a trace-backed source-level reconstruction in [`sddrvsa_m68k.md`](sddrvsa_m68k.md), and the native assembler links it with semantic declarations in [`sddrvsa_data.asm`](sddrvsa_data.asm) to the exact retail SHA-256 without a retail input. The authenticated retail payload remains an independent execution oracle. (`IN_OUT.EXA` is reconstructed as structured SCSP-DSP C macro data in `src/SCSP/in_out.c` above.)
 
 ## C and compiler-shaped constructs
 

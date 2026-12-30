@@ -146,4 +146,11 @@ A parity pass requires identical checkpoint digests across Master/Slave SH-2 reg
 
 One-byte mutation sensitivity probes confirmed that flipping a single byte triggers deterministic divergence detection in `BRIGHT.BIN` (`master-cpu` SH-2 state mismatch during `brightness_calibration`), `BRQ.BIN` (`master-cpu` SH-2 state mismatch during `new_game_brq`), and `IN_OUT.EXA` (`low-wram` digest mismatch during `boot_aaa_cpk` SCSP-DSP staging). No physical Sega Saturn console trace is claimed.
 
+The current engine also runs the retail SCSP sound CPU instead of treating its
+mailbox as a counter. A 350-frame retail boot with rebuilt `AAA.BIN` executed
+21,786,566 SH-2 instructions, 5,092,096 M68000 instructions, and 6,979,328
+SCSP-DSP steps with zero M68000 faults and 54,526 generated audio samples.
+Retail `SE03B20.BIN` PCM bytes drove a keyed SCSP slot through a real `0x8500`
+command and reached peak mixed amplitude 32,639 in a direct driver test.
+
 **Proof:** `src/AAA/start.S`, `src/AAA/boot.c`, `src/AAA/audio.c`, `src/AAA/render_pipeline.S`, `src/AAA/sbl/`, `src/CPK/cpk/cpk_dsp.S`, `include/saturn/hw.h`, `include/saturn/sh2.h`, `include/saturn/vdp1.h`, `include/saturn/vdp2.h`, and `include/saturn/snd.h` contain the runtime entry, cache, DMA, VDP, DSP, and mailbox contracts.
