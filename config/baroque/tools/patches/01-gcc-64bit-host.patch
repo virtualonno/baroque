@@ -1,0 +1,367 @@
+--- a/gcc/c-decl.c
++++ b/gcc/c-decl.c
+@@ -33,6 +33,8 @@
+ #include "c-tree.h"
+ #include "c-lex.h"
+ #include <stdio.h>
++/* Declared for 64-bit LLP64 hosts.  */
++extern struct rtx_def *label_rtx ();
+ 
+ /* In grokdeclarator, distinguish syntactic contexts of declarators.  */
+ enum decl_context
+--- a/gcc/c-typeck.c
++++ b/gcc/c-typeck.c
+@@ -34,6 +34,8 @@
+ #include "c-tree.h"
+ #include "flags.h"
+ #include "output.h"
++/* Declared for 64-bit LLP64 hosts.  */
++extern struct rtx_def *expand_expr ();
+ 
+ /* Nonzero if we've already printed a "missing braces around initializer"
+    message within this initializer.  */
+--- a/gcc/cccp.c
++++ b/gcc/cccp.c
+@@ -1,3 +1,6 @@
++#ifndef HAVE_STRERROR
++#define HAVE_STRERROR 1
++#endif
+ /* C Compatible Compiler Preprocessor (CCCP)
+    Copyright (C) 1986, 87, 89, 92-95, 1996 Free Software Foundation, Inc.
+    Written by Paul Rubin, June 1986
+--- a/gcc/config.sub
++++ b/gcc/config.sub
+@@ -150,7 +150,7 @@
+ case $basic_machine in
+ 	# Recognize the basic CPU types without company name.
+ 	# Some are omitted here because they have special meanings below.
+-	tahoe | i[3456]86 | i860 | m68k | m68000 | m88k | ns32k | arm \
++	tahoe | x86_64 | i[3456]86 | i860 | m68k | m68000 | m88k | ns32k | arm \
+ 		| arme[lb] | pyramid \
+ 		| tron | a29k | 580 | i960 | h8300 | hppa1.0 | hppa1.1 \
+ 		| alpha | we32k | ns16k | clipper | i370 | sh \
+@@ -174,7 +174,7 @@
+ 		exit 1
+ 		;;
+ 	# Recognize the basic CPU types with company name.
+-	vax-* | tahoe-* | i[3456]86-* | i860-* | m68k-* | m68000-* | m88k-* \
++	vax-* | tahoe-* | x86_64-* | i[3456]86-* | i860-* | m68k-* | m68000-* | m88k-* \
+ 	      | sparc-* | ns32k-* | fx80-* | arm-* | c[123]* \
+ 	      | mips-* | pyramid-* | tron-* | a29k-* | romp-* | rs6000-* | power-* \
+ 	      | none-* | 580-* | cray2-* | h8300-* | i960-* | xmp-* | ymp-* \
+@@ -428,7 +428,7 @@
+ 		basic_machine=i386-unknown
+ 		os=-linuxaout
+ 		;;
+-	i386-linux* | linux)				# CYGNUS LOCAL
++	i386-linux* | -darwin* | linux)				# CYGNUS LOCAL
+ 		basic_machine=i386-unknown
+ 		os=-linux
+ 		;;
+@@ -819,7 +819,7 @@
+ 	      | -hpux* | -unos* | -osf* | -luna* | -dgux* | -solaris* | -sym* \
+ 	      | -amigados* | -msdos* | -newsos* | -unicos* | -aof* | -aos* \
+ 	      | -nindy* | -vxworks* | -ebmon* | -hms* | -mvs* | -clix* \
+-	      | -riscos* | -linux* | -uniplus* | -iris* | -rtu* | -xenix* \
++	      | -riscos* | -linux* | -darwin* | -uniplus* | -iris* | -rtu* | -xenix* \
+ 	      | -hiux* | -386bsd* | -netbsd* | -freebsd* | -riscix* \
+ 	      | -lynxos* | -bosx* | -nextstep* | -cxux* | -aout* | -elf* \
+ 	      | -ptx* | -coff* | -ecoff* | -winnt* | -domain* | -vsta* \
+--- a/gcc/config/winnt/xm-winnt.h
++++ b/gcc/config/winnt/xm-winnt.h
+@@ -43,7 +43,7 @@
+ 
+ #define NO_SYS_SIGLIST 1
+ #define bcmp(a,b,c) memcmp (a,b,c)
+-#define bcopy(a,b,c) memcpy (b,a,c)
++#define bcopy(a,b,c) memmove (b,a,c)
+ #define bzero(a,b) memset (a,0,b)
+ #define index  strchr
+ #define rindex strrchr
+--- /dev/null
++++ b/gcc/config/xm-posix64.h
+@@ -0,0 +1,27 @@
++/* Native 64-bit LP64 POSIX host header for Cygnus GCC 2.7-96Q3.
++   Keep 32-bit target arithmetic via HOST_WIDE_INT = int.  */
++#define FALSE 0
++#define TRUE 1
++#define HOST_BITS_PER_CHAR 8
++#define HOST_BITS_PER_SHORT 16
++#define HOST_BITS_PER_INT 32
++#define HOST_BITS_PER_LONG 64
++#define HOST_BITS_PER_LONGLONG 64
++#define HOST_BITS_PER_WIDE_INT 32
++#define HOST_WIDE_INT int
++#define HOST_PTR_PRINTF "%lx"
++#define SUCCESS_EXIT_CODE 0
++#define FATAL_EXIT_CODE 33
++#define HAVE_VPRINTF
++#define HAVE_STRERROR
++#define POSIX
++#define DONT_DECLARE_SYS_SIGLIST
++#define NO_STAB_H
++#undef BSTRING
++#define BSTRING
++#undef bcmp
++#undef bcopy
++#undef bzero
++#undef index
++#undef rindex
++#include "tm.h"
+--- a/gcc/configure
++++ b/gcc/configure
+@@ -1249,6 +1249,14 @@
+ 		xmake_file=i386/x-cygwin32
+ 		extra_objs=winnt.o
+ 		;;
++	i[3456]86-*-winntmingw64*)	# Native Windows host built by MinGW-w64
++		cpu_type=i386
++		xm_file=i386/xm-winnt.h
++		;;
++	x86_64-*-linux* | x86_64-*-darwin*)	# LP64 POSIX host; target arithmetic remains 32 bit.
++		cpu_type=i386
++		xm_file=xm-posix64.h
++		;;
+ 	i[3456]86-*-winnt3*)
+ 		cpu_type=i386
+ 		tm_file=i386/win-nt.h
+--- a/gcc/emit-rtl.c
++++ b/gcc/emit-rtl.c
+@@ -3307,7 +3307,11 @@
+ 	  bzero ((char *) &u, sizeof u);  /* Zero any holes in a structure.  */
+ 	  u.d = i == 0 ? dconst0 : i == 1 ? dconst1 : dconst2;
+ 
+-	  bcopy ((char *) &u, (char *) &CONST_DOUBLE_LOW (tem), sizeof u);
++	  {
++	    int __j;
++	    for (__j = 0; __j < (int) (sizeof u / sizeof (HOST_WIDE_INT)); __j++)
++	      XWINT (tem, 2 + __j) = u.i[__j];
++	  }
+ 	  CONST_DOUBLE_MEM (tem) = cc0_rtx;
+ 	  PUT_MODE (tem, mode);
+ 
+--- a/gcc/expr.c
++++ b/gcc/expr.c
+@@ -41,6 +41,8 @@
+ #include "bc-typecd.h"
+ #include "bc-optab.h"
+ #include "bc-emit.h"
++/* Declared for 64-bit LLP64 hosts.  */
++extern char *bc_xstrdup ();
+ 
+ /* CYGNUS LOCAL mpw */
+ #ifdef MPW
+--- a/gcc/function.c
++++ b/gcc/function.c
+@@ -57,6 +57,8 @@
+ #include "basic-block.h"
+ #include "obstack.h"
+ #include "bytecode.h"
++/* Declared for 64-bit LLP64 hosts.  */
++extern char *bc_xstrdup ();
+ 
+ /* Some systems use __main in a way incompatible with its use in gcc, in these
+    cases use the macros NAME__MAIN to give a quoted symbol and SYMBOL__MAIN to
+--- a/gcc/jump.c
++++ b/gcc/jump.c
+@@ -60,6 +60,9 @@
+ #include "insn-flags.h"
+ #include "expr.h"
+ #include "real.h"
++/* Declared for 64-bit LLP64 hosts.  */
++extern struct rtx_def *remove_death ();
++extern struct rtx_def *replace_regs ();
+ 
+ /* CYGNUS LOCAL mpw */
+ #ifdef MPW
+--- a/gcc/local-alloc.c
++++ b/gcc/local-alloc.c
+@@ -69,6 +69,8 @@
+ #include "insn-config.h"
+ #include "recog.h"
+ #include "output.h"
++/* Declared for 64-bit LLP64 hosts.  */
++extern struct rtx_def *remove_death ();
+ 
+ /* Next quantity number available for allocation.  */
+ 
+--- a/gcc/loop.c
++++ b/gcc/loop.c
+@@ -47,6 +47,8 @@
+ #include "flags.h"
+ #include "real.h"
+ #include "loop.h"
++/* Declared for 64-bit LLP64 hosts.  */
++extern struct rtx_def *replace_regs ();
+ 
+ /* Vector mapping INSN_UIDs to luids.
+    The luids are like uids but increase monotonically always.
+--- a/gcc/obstack.h
++++ b/gcc/obstack.h
+@@ -348,7 +348,7 @@
+    if (__o->next_free + sizeof (void *) > __o->chunk_limit)		\
+      _obstack_newchunk (__o, sizeof (void *));				\
+    if (!__o->alloc_failed)						\
+-     *((void **)__o->next_free)++ = ((void *)datum);			\
++     *((void **)__o->next_free) = ((void *)datum); __o->next_free += sizeof (void *);			\
+    (void) 0; })
+ 
+ #define obstack_int_grow(OBSTACK,datum)					\
+@@ -357,11 +357,11 @@
+    if (__o->next_free + sizeof (int) > __o->chunk_limit)		\
+      _obstack_newchunk (__o, sizeof (int));				\
+    if (!__o->alloc_failed)						\
+-     *((int *)__o->next_free)++ = ((int)datum);				\
++     *((int *)__o->next_free) = ((int)datum); __o->next_free += sizeof (int);				\
+    (void) 0; })
+ 
+-#define obstack_ptr_grow_fast(h,aptr) (*((void **)(h)->next_free)++ = (void *)aptr)
+-#define obstack_int_grow_fast(h,aint) (*((int *)(h)->next_free)++ = (int)aint)
++#define obstack_ptr_grow_fast(h,aptr) (*((void **)(h)->next_free) = (void *)aptr, (h)->next_free += sizeof (void *))
++#define obstack_int_grow_fast(h,aint) (*((int *)(h)->next_free) = (int)aint, (h)->next_free += sizeof (int))
+ 
+ #define obstack_blank(OBSTACK,length)					\
+ __extension__								\
+@@ -471,8 +471,8 @@
+   ((h)->alloc_failed ? 0 :						\
+   (*((int *)(((h)->next_free+=sizeof(int))-sizeof(int))) = ((int)datum))))
+ 
+-#define obstack_ptr_grow_fast(h,aptr) (*((char **)(h)->next_free)++ = (char *)aptr)
+-#define obstack_int_grow_fast(h,aint) (*((int *)(h)->next_free)++ = (int)aint)
++#define obstack_ptr_grow_fast(h,aptr) (*((char **)(h)->next_free) = (char *)aptr, (h)->next_free += sizeof (char *))
++#define obstack_int_grow_fast(h,aint) (*((int *)(h)->next_free) = (int)aint, (h)->next_free += sizeof (int))
+ 
+ #define obstack_blank(h,length)						\
+ ( (h)->temp = (length),							\
+--- a/gcc/real.h
++++ b/gcc/real.h
+@@ -417,9 +417,11 @@
+ /* Given a CONST_DOUBLE in FROM, store into TO the value it represents.  */
+ 
+ #define REAL_VALUE_FROM_CONST_DOUBLE(to, from)		\
+-do { union real_extract u;				\
+-     bcopy ((char *) &CONST_DOUBLE_LOW ((from)), (char *) &u, sizeof u); \
+-     to = u.d; } while (0)
++do { union real_extract __real_words;				\
++     int __i;						\
++     for (__i = 0; __i < (int) (sizeof __real_words / sizeof (HOST_WIDE_INT)); __i++) \
++       __real_words.i[__i] = XWINT ((from), 2 + __i);		\
++     to = __real_words.d; } while (0)
+ 
+ /* Return a CONST_DOUBLE with value R and mode M.  */
+ 
+--- a/gcc/reorg.c
++++ b/gcc/reorg.c
+@@ -129,6 +129,8 @@
+ #include "output.h"
+ #include "obstack.h"
+ #include "insn-attr.h"
++/* Declared for 64-bit LLP64 hosts.  */
++extern struct rtx_def *negate_rtx ();
+ 
+ /* Import list of registers used as spill regs from reload.  */
+ extern HARD_REG_SET used_spill_regs;
+--- a/gcc/sdbout.c
++++ b/gcc/sdbout.c
+@@ -62,6 +62,8 @@
+ /* Use T_INT if we don't have T_VOID.  */
+ #ifndef T_VOID
+ #define T_VOID T_INT
++/* Declared for 64-bit LLP64 hosts.  */
++extern struct rtx_def *alter_subreg ();
+ #endif
+ #else /* not USG, or MIPS,linux,CROSS_COMPILE */
+ #include "gsyms.h"
+--- a/gcc/stmt.c
++++ b/gcc/stmt.c
+@@ -57,6 +57,8 @@
+ #include "bc-opcode.h"
+ #include "bc-optab.h"
+ #include "bc-emit.h"
++/* Declared for 64-bit LLP64 hosts.  */
++extern union tree_node *reorder_blocks ();
+ 
+ #define obstack_chunk_alloc xmalloc
+ #define obstack_chunk_free free
+--- a/gcc/stor-layout.c
++++ b/gcc/stor-layout.c
+@@ -25,6 +25,8 @@
+ #include "tree.h"
+ #include "flags.h"
+ #include "function.h"
++/* Declared for 64-bit LLP64 hosts.  */
++extern struct rtx_def *expand_expr ();
+ 
+ #define CEIL(x,y) (((x) + (y) - 1) / (y))
+ 
+--- a/gcc/toplev.c
++++ b/gcc/toplev.c
+@@ -2058,7 +2058,7 @@
+   /* NA gets INPUT_NAME sans directory names.  */
+   while (na > input_name)
+     {
+-      if (na[-1] == '/')
++      if (na[-1] == '/' || na[-1] == '\\')
+ 	break;
+       na--;
+     }
+@@ -2298,7 +2298,7 @@
+       if (!strcmp (asm_file_name, "-"))
+ 	asm_out_file = stdout;
+       else
+-	asm_out_file = fopen (asm_file_name, "w");
++	asm_out_file = fopen (asm_file_name, "wb");
+       if (asm_out_file == 0)
+ 	pfatal_with_name (asm_file_name);
+     }
+--- a/gcc/varasm.c
++++ b/gcc/varasm.c
+@@ -2279,9 +2279,13 @@
+      If one is found, return it.  */
+ 
+   for (r = const_double_chain; r; r = CONST_DOUBLE_CHAIN (r))
+-    if (! bcmp ((char *) &CONST_DOUBLE_LOW (r), (char *) &u, sizeof u)
+-	&& GET_MODE (r) == mode)
+-      return r;
++    if (GET_MODE (r) == mode)
++      {
++	int __j, __eq = 1;
++	for (__j = 0; __j < (int) (sizeof u / sizeof (HOST_WIDE_INT)); __j++)
++	  if (XWINT (r, 2 + __j) != u.i[__j]) { __eq = 0; break; }
++	if (__eq) return r;
++      }
+ 
+   /* No; make a new one and add it to the chain.
+ 
+@@ -2295,7 +2299,11 @@
+   rtl_in_saveable_obstack ();
+   r = rtx_alloc (CONST_DOUBLE);
+   PUT_MODE (r, mode);
+-  bcopy ((char *) &u, (char *) &CONST_DOUBLE_LOW (r), sizeof u);
++  {
++    int __j;
++    for (__j = 0; __j < (int) (sizeof u / sizeof (HOST_WIDE_INT)); __j++)
++      XWINT (r, 2 + __j) = u.i[__j];
++  }
+   pop_obstacks ();
+ 
+   /* Don't touch const_double_chain in nested function; see force_const_mem.
+@@ -3272,8 +3280,7 @@
+       if (GET_MODE (x) != VOIDmode)
+ 	{
+ 	  value->mode = GET_MODE (x);
+-	  bcopy ((char *) &CONST_DOUBLE_LOW (x),
+-		 (char *) &value->un.du, sizeof value->un.du);
++	  REAL_VALUE_FROM_CONST_DOUBLE (value->un.du.d, x);
+ 	}
+       else
+ 	{
+@@ -3675,7 +3682,7 @@
+ 	  if (GET_CODE (x) != CONST_DOUBLE)
+ 	    abort ();
+ 
+-	  bcopy ((char *) &CONST_DOUBLE_LOW (x), (char *) &u, sizeof u);
++	  REAL_VALUE_FROM_CONST_DOUBLE (u.d, x);
+ 	  assemble_real (u.d, pool->mode);
+ 	  break;
+ 

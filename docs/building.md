@@ -4,19 +4,19 @@ This repository rebuilds all four primary High-WRAM SH-2 executables plus the SC
 
 ## Three-compiler composition and pinned tool hashes
 
-No retail binaries, Sega SDK headers or archives, CRI middleware archives, or compiler executables are committed in this repository. Reproducing all four images requires five pinned SH COFF tools supplied locally:
+No retail binaries, Sega SDK headers or archives, CRI middleware archives, or compiler executables are committed in this repository. Reproducing all five images requires five pinned host Win32 SH COFF tools supplied locally. None of these five `.exe` files are original Sega- or Cygnus-shipped Win32 binaries: all five (`cpp-sh-96q3.exe`, `cc1-sh-96q3.exe`, `cc1-95q3.exe`, `as-sh-96q3.exe`, and `ld-sh-96q3.exe`) are source-built Win32 reconstructions of Cygnus GNU GCC `2.7-96Q3` (`SOA-960904`), Cygnus GNU `binutils cygnus-2.6-96q3`, and a `2.7-95Q3`-compatible Cygnus SH compiler:
 
 | Tool binary | Size | SHA-256 | Role and provenance |
 | --- | ---: | --- | --- |
-| `cpp-sh-96q3.exe` | 115,712 B | `39f417665d396c4fc85fa35e468bc1bd90f239e136e22467866e2b2954a440e8` | Cygnus GNU SH-2 GCC `2.7-96Q3` C preprocessor |
-| `cc1-sh-96q3.exe` | 1,509,376 B | `db1e6a5c2112c8709bbb97595af8fa3159a38bed7281ad6e6621e0db3936c579` | Cygnus GNU SH-2 GCC `2.7-96Q3` C compiler (all of `BRIGHT`, `AAA`, `BRQ`, and `CPK` front end / newer units) |
-| `cc1-95q3.exe` | 1,522,353 B | `9e7d37ec2126842a27ab812374fb8fa43cf112ed38d1ad3edf67e0ea9ecbc5c6` | Reconstructed 95Q3-compatible Cygnus SH compiler for 33 units inside `CPK.BIN` (provenance below) |
-| `as-sh-96q3.exe` | 363,520 B | `e2068f67ff9dbd4d442bf16936d628a9bcdf5adf0cc3c06ff4d1d38efdde1f4f` | Cygnus GNU SH COFF assembler (`2.7-96Q3`) |
-| `ld-sh-96q3.exe` | 338,944 B | `22e4aec11e9c2e53a74e56168e5ae9bbb10ba9c89780e907f0e7c5af11f23ceb` | Cygnus GNU SH COFF linker (`2.7-96Q3`) |
+| `cpp-sh-96q3.exe` | 115,712 B | `39f417665d396c4fc85fa35e468bc1bd90f239e136e22467866e2b2954a440e8` | Source-built Win32 reconstruction of Cygnus GNU SH-2 GCC `2.7-96Q3` (`SOA-960904`) C preprocessor |
+| `cc1-sh-96q3.exe` | 1,509,376 B | `db1e6a5c2112c8709bbb97595af8fa3159a38bed7281ad6e6621e0db3936c579` | Source-built Win32 reconstruction of Cygnus GNU SH-2 GCC `2.7-96Q3` (`SOA-960904`) C compiler (all of `BRIGHT`, `AAA`, `BRQ`, `IN_OUT`, and `CPK` front end / newer units) |
+| `cc1-95q3.exe` | 1,522,353 B | `9e7d37ec2126842a27ab812374fb8fa43cf112ed38d1ad3edf67e0ea9ecbc5c6` | Source-built Win32 reconstruction of a `2.7-95Q3`-compatible Cygnus SH compiler for 33 units inside `CPK.BIN` (provenance below) |
+| `as-sh-96q3.exe` | 363,520 B | `e2068f67ff9dbd4d442bf16936d628a9bcdf5adf0cc3c06ff4d1d38efdde1f4f` | Source-built Win32 reconstruction of Cygnus GNU SH COFF assembler (`binutils cygnus-2.6-96q3`) |
+| `ld-sh-96q3.exe` | 338,944 B | `22e4aec11e9c2e53a74e56168e5ae9bbb10ba9c89780e907f0e7c5af11f23ceb` | Source-built Win32 reconstruction of Cygnus GNU SH COFF linker (`binutils cygnus-2.6-96q3`) |
 
-`BRIGHT.BIN`, `AAA.BIN`, and `BRQ.BIN` compile exclusively with `cc1-sh-96q3.exe` and `as-sh-96q3.exe`. Inside `CPK.BIN`'s 25,152-byte `CPK Version 1.20 1995-10-05` block (`0x060631B8–0x060693F8`), three SH toolchains appear side by side (see [history.md](history.md)):
+`BRIGHT.BIN`, `AAA.BIN`, `BRQ.BIN`, and `IN_OUT.EXA` compile exclusively with `cc1-sh-96q3.exe` and `as-sh-96q3.exe`. Inside `CPK.BIN`'s 25,152-byte `CPK Version 1.20 1995-10-05` block (`0x060631B8–0x060693F8`), three SH toolchains appear side by side (see [history.md](history.md)):
 
-- Cygnus `2.7-96Q3` (`cc1-sh-96q3.exe`) compiles Sting's movie front end, backup UI, display/DMA tail, and the remaining Cinepak 1.20 units (`cpk_err.c`, `cpk_mng.c`, `cpk_snd.c`, `cpk_pcm_bridge.c`, and the 22 units using the `cpk-pools` configuration in `config/baroque/flags.tsv`).
+- Source-built Cygnus `2.7-96Q3` (`cc1-sh-96q3.exe`) compiles Sting's movie front end, backup UI, display/DMA tail, and the remaining Cinepak 1.20 units (`cpk_err.c`, `cpk_mng.c`, `cpk_snd.c`, `cpk_pcm_bridge.c`, and the 22 units using the `cpk-pools` configuration in `config/baroque/flags.tsv`).
 - Reconstructed Cygnus 95Q3-compatible `cc1-95q3.exe` compiles 33 Cinepak 1.20 units under the `cpk-95q3-sh` configuration in `config/baroque/flags.tsv`. This binary is not an original Sega-distributed 1995 executable; it is a compatible period C compiler reconstructed from Cygnus `2.6-95Q2` plus Jim Wilson's pre-1995-10-05 SH patches (`1995-03-22` SH changes, `1995-07-28` `r0+rN` address-reload peepholes, `1995-08-21` `output_stack_adjust` interrupt-safety fix, GCC 2.7.0 `reload1.c` with `last_spill_reg` reset and `udivsi3`/`divsi3`/`mulsi3_call`/`block_move_real` expanders, and GCC 2.7.1 SH widening multiply and high-part patterns `mulsidi3`/`umulsidi3`/`smulsi3_highpart`/`umulsi3_highpart`).
 - The three 15-bit RGB555 Cinepak decoder callbacks at `0x06068ED4–0x060693F8` (1,316 bytes: `_cpk_expand_codebook16`, `_cpk_draw_intra16`, `_cpk_draw_inter16`) exhibit Hitachi SHC-consistent codegen (descending `r14..r8` register-save prologues and `xtrct` pixel loops). Because no matching period Hitachi SHC binary is staged in this build, those three callbacks are retained as documented SH-2 assembly in `src/CPK/cpk/cpk_decode16.S` and assembled with `as-sh-96q3.exe` (see [assembly.md](assembly.md)).
 

@@ -1,7 +1,7 @@
-phase	tool	version	sha256
-cpp	cpp-sh-96q3.exe	Cygnus GNU SH-2 GCC 2.7-96Q3	39f417665d396c4fc85fa35e468bc1bd90f239e136e22467866e2b2954a440e8
-cc1	cc1-sh-96q3.exe	Cygnus GNU SH-2 GCC 2.7-96Q3	db1e6a5c2112c8709bbb97595af8fa3159a38bed7281ad6e6621e0db3936c579
-as	as-sh-96q3.exe	Cygnus GNU SH-2 GCC 2.7-96Q3	e2068f67ff9dbd4d442bf16936d628a9bcdf5adf0cc3c06ff4d1d38efdde1f4f
-ld	ld-sh-96q3.exe	Cygnus GNU SH-2 GCC 2.7-96Q3	22e4aec11e9c2e53a74e56168e5ae9bbb10ba9c89780e907f0e7c5af11f23ceb
-cc1_95q3	cc1-95q3.exe	-	9e7d37ec2126842a27ab812374fb8fa43cf112ed38d1ad3edf67e0ea9ecbc5c6
-assembly policy	auto	-	-
+phase	tool	version	size	sha256	kit
+cpp	cpp-sh-96q3	Cygnus GNU SH-2 GCC 2.7-96Q3 (patches in config/baroque/tools/)	-	-	source-buildable (Cygnus GNU SH)
+cc1	cc1-sh-96q3	Cygnus GNU SH-2 GCC 2.7-96Q3 (patches in config/baroque/tools/)	-	-	source-buildable (Cygnus GNU SH)
+as	as-sh-96q3	Cygnus GNU SH-2 binutils 2.6-96Q3 (patches in config/baroque/tools/)	-	-	source-buildable (Cygnus GNU SH)
+ld	ld-sh-96q3	Cygnus GNU SH-2 binutils 2.6-96Q3 (patches in config/baroque/tools/)	-	-	source-buildable (Cygnus GNU SH)
+cc1_95q3	cc1-95q3	Cygnus GNU SH-2 GCC 2.7-95Q3	-	-	source-buildable (Cygnus GNU SH)
+assembly policy	auto	-	-	-	-

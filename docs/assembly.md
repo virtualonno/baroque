@@ -176,7 +176,7 @@ The SH host instructions and SCU program are different ISAs. The host interface 
 
 Three 15-bit RGB555 Cinepak decoder callbacks exhibiting Hitachi SHC-consistent codegen (descending `r14..r8` register-save prologues and `xtrct` pixel loops), retained as documented SH-2 assembly because the build stages Cygnus GNU SH tools rather than a matching period Hitachi SHC binary.
 
-Across all 26 retained `.S` units, `UnitOrigin` classification records 14 `identified_external_member` Cygnus runtime units, 2 `machine_contract` hardware/DSP units (`src/AAA/start.S`, `src/CPK/cpk/cpk_dsp.S`), 1 `toolchain_generated` unit (`src/CPK/cpk/cpk_decode16.S`), and 9 `documented_asm` SBL/kernel units (`adx_unpack.S`, `render_pipeline.S`, `fixed.S`, `trig.S`, `int_dispatch.S`, `int_set_vector.S`, `task_sync.S`, `task_switch.S`, and `trap.S`).
+Across all 26 `.S` files on disk (22 linked assembly translation units plus 4 included helpers under `src/shared/cygnus/`), `UnitOrigin` classification records 14 `identified_external_member` Cygnus runtime files (10 linked per-program wrappers plus the 4 shared helpers under `src/shared/cygnus/`), 2 `machine_contract` hardware/DSP units (`src/AAA/start.S`, `src/CPK/cpk/cpk_dsp.S`), 1 `toolchain_generated` unit (`src/CPK/cpk/cpk_decode16.S`), and 9 `documented_asm` SBL/kernel/trap units (`adx_unpack.S`, `render_pipeline.S`, `fixed.S`, `trig.S`, `int_dispatch.S`, `int_set_vector.S`, `task_sync.S`, `task_switch.S`, and `trap.S`, which is the 11th linked Cygnus runtime wrapper).
 
 | VA | Class | Evidence |
 |---|---|---|

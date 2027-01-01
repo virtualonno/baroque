@@ -4,7 +4,7 @@ Baroque keeps a narrow set of assembly, data-program, and compiler-shaped C cons
 
 ## Assembly-unit ledger
 
-The following 26 `.S` units are retained in the build. the assembly-unit manifest is the authoritative span manifest; `docs/assembly.md` supplies the per-span provenance and classification.
+The tree holds 26 `.S` files on disk: 22 linked assembly translation units (11 game/SBL/middleware units plus 11 per-program Cygnus runtime wrappers recorded in the assembly-unit manifest) and 4 shared Cygnus helper files under `src/shared/cygnus/` included by those wrappers. The assembly-unit manifest is the authoritative span manifest for the 22 linked units; `docs/assembly.md` supplies the per-span provenance and classification.
 
 ### Resident startup, SBL, and game kernels
 
@@ -47,7 +47,7 @@ The following 26 `.S` units are retained in the build. the assembly-unit manifes
 | `src/shared/cygnus/lib1funcs.S` | Shared Cygnus low-level runtime family | Contains the compiler's SH helper bodies and exact symbol spellings; it is not a game-code placeholder. |
 | `src/shared/cygnus/mulsi3.S` | Shared Cygnus multiply helper | Period runtime member shared by more than one image. |
 
-The assembly-unit manifest currently records 26 `.S` units because several shared/runtime members are linked into more than one executable. A source move of C units under `src/AAA/` or `src/BRQ/` does not change this assembly contract; update the assembly-unit manifest only when an assembly source or span actually moves.
+Across `src/`, 26 `.S` files exist on disk: 22 linked assembly translation units recorded in the assembly-unit manifest (11 game/SBL/middleware units and 11 per-program Cygnus runtime wrappers, paired with 474 linked C units for 496 linked units total, alongside 13 included C helpers under `src/shared/` for 487 `.c` files on disk) plus the 4 shared Cygnus helper files in `src/shared/cygnus/` included by the per-program wrappers. A source move of C units under `src/AAA/` or `src/BRQ/` does not change this assembly contract; update the assembly-unit manifest only when an assembly source or span actually moves.
 
 ## Data programs and include fragments
 

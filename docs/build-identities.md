@@ -17,7 +17,7 @@ The `2.7-95Q3` label belongs to Sega's resident SBL personality. It must not be 
 
 ## SH-2 ABI and scalar model
 
-All four executable images use the big-endian SH-2 ABI: arguments are passed in the SH-2 register/stack convention, return values occupy the ABI-defined registers, `int`-sized game scalars are 32 bits, and pointers are 32-bit addresses. The compiler emits SH-2 delay slots and places literal pools in reachable `.text` input sections. A pool is part of the matched object span, not an optional compiler artifact: changing a branch, alignment directive, or input-object order can move a pool and change every following address.
+All five declared retail images build through the big-endian SH-2 COFF toolchain (`IN_OUT.EXA` is data-only SCSP-DSP microcode at `0x25A0B000`, while the four SH-2 executables `AAA.BIN`, `BRIGHT.BIN`, `CPK.BIN`, and `BRQ.BIN` execute under the big-endian SH-2 ABI): arguments are passed in the SH-2 register/stack convention, return values occupy the ABI-defined registers, `int`-sized game scalars are 32 bits, and pointers are 32-bit addresses. The compiler emits SH-2 delay slots and places literal pools in reachable `.text` input sections. A pool is part of the matched object span, not an optional compiler artifact: changing a branch, alignment directive, or input-object order can move a pool and change every following address.
 
 The source therefore keeps narrow wrappers for `sts`/`lds`, `stc`/`ldc`, `trapa`, `mac.l`, cache control, BIOS vectors, and volatile hardware locations. Those contracts are declared in `include/saturn/sh2.h`, `include/saturn/hw.h`, and `include/baroque/sys.h`; ordinary C expresses the surrounding state machines.
 
@@ -47,7 +47,7 @@ The checked-in configuration records the exceptions rather than hiding them in s
 
 ## Section architecture
 
-The four flat executables have three address classes:
+The five flat images (`AAA.BIN`, `BRIGHT.BIN`, `CPK.BIN`, `BRQ.BIN`, and data-only `IN_OUT.EXA`) occupy up to three address classes:
 
 | Image | Load origin | `.text` end | `.data` | `.bss` contract |
 | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ The same rule applies to embedded SCU-DSP words: `g_adx_dsp_program` is initiali
 
 ## BSS shiftability contract
 
-The `+0x100` test is an origin-only verification, not a source rewrite and not a permission to edit a linker script. For each of the four images, a verification harness may relink a private copy with the image origin shifted by `0x100`, then classify every changed address:
+The `+0x100` test is an origin-only verification, not a source rewrite and not a permission to edit a linker script. For each of the five images, a verification harness may relink a private copy with the image origin shifted by `0x100`, then classify every changed address:
 
 1. C-owned `.text`, `.data`, `.bss`, local pools, and internal relocations must move by exactly `+0x100`.
 2. Hardware, BIOS, MMIO, uncached aliases, and deliberately shared work arenas must remain fixed.
@@ -77,7 +77,7 @@ The `+0x100` test is an origin-only verification, not a source rewrite and not a
 4. Startup descriptors, section ends, alignment gaps, and BSS ordering must move consistently with the shifted image.
 5. Any old C-owned address, unexplained absolute relocation, changed gap, or stale descriptor fails the check.
 
-This test verifies relocation classification and storage ownership. It does not authorize changing `link/aaa.ld`, `link/cpk.ld`, `link/brq.ld`, `link/bright.ld`, or the BSS anchors in `link/aaa_syms.ld`.
+This test verifies relocation classification and storage ownership. It does not authorize changing `link/aaa.ld`, `link/cpk.ld`, `link/brq.ld`, `link/bright.ld`, `link/in_out.ld`, or the BSS anchors in `link/aaa_syms.ld`.
 
 ## Modern-compiler soundness
 
@@ -93,4 +93,4 @@ The soundness review covers:
 
 A successful modern pass proves that the documented C model is reviewable by a current compiler. The pinned Cygnus build remains the only byte-identity authority.
 
-**Proof:** the target build manifest records the four origins, section ends, compiler personality, and modern-compiler profile; the assembly-unit manifest records the assembly spans; `link/aaa.ld`, `link/bright.ld`, `link/cpk.ld`, and `link/brq.ld` record the section order and BSS cursors; `src/AAA/start.S` consumes the resident descriptors.
+**Proof:** the target build manifest records all five origins, section ends, compiler personality, and modern-compiler profile; the assembly-unit manifest records the assembly spans; `link/aaa.ld`, `link/bright.ld`, `link/cpk.ld`, `link/brq.ld`, and `link/in_out.ld` record the section order and BSS cursors; `src/AAA/start.S` consumes the resident descriptors.

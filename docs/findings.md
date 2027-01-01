@@ -36,7 +36,7 @@ Proof: `src/BRQ/world/fixture_sparks.c`, `brq_update_flare_trap()`, `g_brq_objec
 
 ### Camera pivot nodes overwrite local translation X with -Z and leave local Z uninitialized
 
-In `aaa_submit_camera_pivot()`, the `pos != NULL` branch sets `local_mtx.trans.x = -pos->x;`, `local_mtx.trans.y = -pos->y;`, and then `local_mtx.trans.x = -pos->z;` before composing `MTH_ComposeAffine(&local_mtx, &node->mtx, &node->mtx)`. The third store overwrites `local_mtx.trans.x` instead of writing `local_mtx.trans.z`, discarding `-pos->x` and feeding an uninitialized stack word as `local_mtx.trans.z` whenever `brq_update_status_pivot()` submits a non-player status-guard pivot.
+In `aaa_submit_camera_pivot()`, the `pos != NULL` branch sets `local_mtx.trans.x = -pos->x;`, `local_mtx.trans.y = -pos->y;`, and then `local_mtx.trans.x = -pos->z;` before composing `&local_mtx` into `&node->mtx` via `_MTH_ComposeAffine` (`src/AAA/sbl/sys/fixed.S`). The third store overwrites `local_mtx.trans.x` instead of writing `local_mtx.trans.z`, discarding `-pos->x` and feeding an uninitialized stack word as `local_mtx.trans.z` whenever `brq_update_status_pivot()` submits a non-player status-guard pivot.
 
 Basis: source
 Builds: T-33901G-V1.004 (AAA, BRQ)

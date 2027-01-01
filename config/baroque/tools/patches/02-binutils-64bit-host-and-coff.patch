@@ -1,0 +1,214 @@
+--- a/bfd/coffcode.h
++++ b/bfd/coffcode.h
+@@ -2968,7 +2968,7 @@
+ 
+ 	  dst->symbol.name = (char *) (src->u.syment._n._n_n._n_offset);
+ 	  /* We use the native name field to point to the cached field.  */
+-	  src->u.syment._n._n_n._n_zeroes = (long) dst;
++	  src->u.syment._n._n_n._n_zeroes = (intptr_t) dst;
+ 	  dst->symbol.section = coff_section_from_bfd_index (abfd,
+ 						     src->u.syment.n_scnum);
+ 	  dst->symbol.flags = 0;
+--- a/bfd/coffgen.c
++++ b/bfd/coffgen.c
+@@ -1641,14 +1641,14 @@
+ 		}
+ 
+ 	      internal_ptr->u.syment._n._n_n._n_offset =
+-		((long)
++		((intptr_t)
+ 		 (string_table
+ 		  + (internal_ptr + 1)->u.auxent.x_file.x_n.x_offset));
+ 	    }
+ 	  else
+ 	    {
+ 	      /* ordinary short filename, put into memory anyway */
+-	      internal_ptr->u.syment._n._n_n._n_offset = (long)
++	      internal_ptr->u.syment._n._n_n._n_offset = (intptr_t)
+ 		copy_name (abfd, (internal_ptr + 1)->u.auxent.x_file.x_fname,
+ 			   FILNMLEN);
+ 	    }
+@@ -1675,11 +1675,11 @@
+ 		return (NULL);
+ 	      memset (newstring, 0, i);
+ 	      strncpy (newstring, internal_ptr->u.syment._n._n_name, i - 1);
+-	      internal_ptr->u.syment._n._n_n._n_offset = (long int) newstring;
++	      internal_ptr->u.syment._n._n_n._n_offset = (intptr_t) newstring;
+ 	      internal_ptr->u.syment._n._n_n._n_zeroes = 0;
+ 	    }
+ 	  else if (internal_ptr->u.syment._n._n_n._n_offset == 0)
+-	    internal_ptr->u.syment._n._n_n._n_offset = (long int) "";
++	    internal_ptr->u.syment._n._n_n._n_offset = (intptr_t) "";
+ 	  else if (!bfd_coff_symname_in_debug (abfd, &internal_ptr->u.syment))
+ 	    {
+ 	      /* Long name already.  Point symbol at the string in the
+@@ -1691,7 +1691,7 @@
+ 		    return NULL;
+ 		}
+ 	      internal_ptr->u.syment._n._n_n._n_offset =
+-		((long int)
++		((intptr_t)
+ 		 (string_table
+ 		  + internal_ptr->u.syment._n._n_n._n_offset));
+ 	    }
+@@ -1700,7 +1700,7 @@
+ 	      /* Long name in debug section.  Very similar.  */
+ 	      if (debug_section == NULL)
+ 		debug_section = build_debug_section (abfd);
+-	      internal_ptr->u.syment._n._n_n._n_offset = (long int)
++	      internal_ptr->u.syment._n._n_n._n_offset = (intptr_t)
+ 		(debug_section + internal_ptr->u.syment._n._n_n._n_offset);
+ 	    }
+ 	}
+--- a/gas/config/obj-coff.c
++++ b/gas/config/obj-coff.c
+@@ -1,3 +1,4 @@
++#define OBJ_COFF_OMIT_TIMESTAMP 1
+ /* coff object file format
+    Copyright (C) 1989, 90, 91, 92, 93, 94, 95, 1996
+    Free Software Foundation, Inc.
+@@ -2408,7 +2409,7 @@
+   /* Assume that the symbol referred to by .tag is always defined.
+      This was a bad assumption.  I've added find_or_make. xoxorich. */
+   SA_SET_SYM_TAGNDX (def_symbol_in_progress,
+-		     (long) tag_find_or_make (symbol_name));
++		     (intptr_t) tag_find_or_make (symbol_name));
+   if (SA_GET_SYM_TAGNDX (def_symbol_in_progress) == 0L)
+     {
+       as_warn ("tag not found for .tag %s", symbol_name);
+@@ -3408,7 +3409,7 @@
+   if (line_number == 0)
+     {
+       last_line_symbol = symbol;
+-      new_line->line.l_addr.l_symndx = (long) symbol;
++      new_line->line.l_addr.l_symndx = (intptr_t) symbol;
+     }
+   else
+     {
+@@ -3482,7 +3483,7 @@
+ 
+ #endif
+   SF_SET_DEBUG (symbolP);
+-  S_SET_VALUE (symbolP, (valueT) previous_file_symbol);
++  S_SET_VALUE (symbolP, (valueT) (previous_file_symbol != 0));
+ 
+   previous_file_symbol = symbolP;
+ 
+--- a/gas/config/obj-coff.h
++++ b/gas/config/obj-coff.h
+@@ -472,7 +472,7 @@
+ 
+ /* Modifiers */
+ /* Set the name of the symbol */
+-#define S_SET_NAME(s,v)		((s)->sy_symbol.ost_entry.n_offset = (unsigned long)(v))
++#define S_SET_NAME(s,v)		((s)->sy_symbol.ost_entry.n_offset = (intptr_t)(v))
+ /* Set the offset of the symbol */
+ #define S_SET_OFFSET(s,v)	((s)->sy_symbol.ost_entry.n_offset = (v))
+ /* The numeric value of the segment */
+--- a/gas/config/tc-sh.h
++++ b/gas/config/tc-sh.h
+@@ -66,7 +66,6 @@
+ 
+ #define md_operand(x)
+ 
+-extern const struct relax_type md_relax_table[];
+ #define TC_GENERIC_RELAX_TABLE md_relax_table
+ 
+ #define tc_frob_file sh_coff_frob_file
+--- a/gas/tc.h
++++ b/gas/tc.h
+@@ -41,6 +41,7 @@
+ };
+ 
+ typedef struct relax_type relax_typeS;
++extern const struct relax_type md_relax_table[];
+ 
+ extern const int md_reloc_size;	/* Size of a relocation record */
+ 
+--- a/include/coff/internal.h
++++ b/include/coff/internal.h
+@@ -316,7 +316,7 @@
+ {
+   union
+   {
+-    long l_symndx;		/* function name symbol index, iff l_lnno == 0*/
++    intptr_t l_symndx;		/* function name symbol index, iff l_lnno == 0*/
+     long l_paddr;		/* (physical) address of line number	*/
+   }     l_addr;
+   unsigned long l_lnno;		/* line number		*/
+@@ -335,8 +335,8 @@
+     char _n_name[SYMNMLEN];	/* old COFF version	*/
+     struct
+     {
+-      long _n_zeroes;		/* new == 0		*/
+-      long _n_offset;		/* offset into string table */
++      intptr_t _n_zeroes;		/* new == 0		*/
++      intptr_t _n_offset;		/* offset into string table */
+     }      _n_n;
+     char *_n_nptr[2];		/* allows for overlaying	*/
+   }     _n;
+@@ -407,7 +407,7 @@
+ 
+     union
+     {
+-      long l;			/* str, un, or enum tag indx */
++      intptr_t l;			/* str, un, or enum tag indx */
+       struct coff_ptr_struct *p;
+     }     x_tagndx;
+ 
+--- a/ld/ldlex.l
++++ b/ld/ldlex.l
+@@ -505,7 +505,7 @@
+      int max_size;
+ {
+   *result = 0; 
+-  if (yy_current_buffer->yy_input_file)
++  if (YY_CURRENT_BUFFER->yy_input_file)
+     {
+       if (yyin)
+ 	{
+--- a/libiberty/spaces.c
++++ b/libiberty/spaces.c
+@@ -47,7 +47,6 @@
+   register char *t;
+   static char *buf;
+   static int maxsize;
+-  extern char *malloc ();
+   extern void free ();
+ 
+   if (count > maxsize)
+--- a/libiberty/xmalloc.c
++++ b/libiberty/xmalloc.c
+@@ -44,7 +44,7 @@
+ {
+   name = s;
+   if (first_break == NULL)
+-    first_break = (char *) sbrk (0);
++    first_break = (char *) &first_break;
+ }
+ 
+ PTR
+@@ -62,9 +62,9 @@
+       size_t allocated;
+ 
+       if (first_break != NULL)
+-	allocated = (char *) sbrk (0) - first_break;
++	allocated = (char *) &first_break - first_break;
+       else
+-	allocated = (char *) sbrk (0) - (char *) &environ;
++	allocated = (char *) &first_break - (char *) &environ;
+       fprintf (stderr,
+ 	       "\n%s%sCan not allocate %lu bytes after allocating %lu bytes\n",
+ 	       name, *name ? ": " : "",
+@@ -93,9 +93,9 @@
+       size_t allocated;
+ 
+       if (first_break != NULL)
+-	allocated = (char *) sbrk (0) - first_break;
++	allocated = (char *) &first_break - first_break;
+       else
+-	allocated = (char *) sbrk (0) - (char *) &environ;
++	allocated = (char *) &first_break - (char *) &environ;
+       fprintf (stderr,
+ 	       "\n%s%sCan not reallocate %lu bytes after allocating %lu bytes\n",
+ 	       name, *name ? ": " : "",
