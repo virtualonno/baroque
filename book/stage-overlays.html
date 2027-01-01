@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disc stages, overlays, and runtime assets | Baroque Technical Reference</title>
+<meta name="description" content="Baroque uses three overlay tiers. AAA.BIN is the resident kernel at 0x06004000; its loop loads one primary overlay at 0x06058000; BRQ.BIN then loads...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/baroque/book/stage-overlays.html">
+<meta property="og:url" content="https://virtualonno.github.io/baroque/book/stage-overlays.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Disc stages, overlays, and runtime assets | Baroque Technical Reference">
+<meta property="og:description" content="Baroque uses three overlay tiers. AAA.BIN is the resident kernel at 0x06004000; its loop loads one primary overlay at 0x06058000; BRQ.BIN then loads...">
+<meta property="og:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Disc stages, overlays, and runtime assets | Baroque Technical Reference">
+<meta name="twitter:description" content="Baroque uses three overlay tiers. AAA.BIN is the resident kernel at 0x06004000; its loop loads one primary overlay at 0x06058000; BRQ.BIN then loads...">
+<meta name="twitter:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Disc stages, overlays, and runtime assets","description":"Baroque uses three overlay tiers. AAA.BIN is the resident kernel at 0x06004000; its loop loads one primary overlay at 0x06058000; BRQ.BIN then loads...","url":"https://virtualonno.github.io/baroque/book/stage-overlays.html","isPartOf":{"@type":"WebSite","name":"Baroque","url":"https://virtualonno.github.io/baroque/"},"image":"https://virtualonno.github.io/baroque/assets/social-preview.png","dateModified":"2027-01-01T06:37:05Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Baroque","item":"https://virtualonno.github.io/baroque/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Disc stages, overlays, and runtime assets","item":"https://virtualonno.github.io/baroque/book/stage-overlays.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix F. Disc stages, overlays, and runtime assets</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix F</p>
+<h1 id="disc-stages-overlays-and-runtime-assets">Disc stages, overlays, and runtime assets</h1>
+</header>
+<section class="chapter-lead">
+<p>Baroque uses three overlay tiers. <code>AAA.BIN</code> is the resident kernel at <code>0x06004000</code>; its loop loads one primary overlay at <code>0x06058000</code>; <code>BRQ.BIN</code> then loads a compressed floor pack at <code>0x060B8000</code>. The floor pack is not a small data-only archive: its leading data contains pointers and tables, and its tail contains linked SH-2 setup, actor, and fixture code.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#three-tier-load-chain">Three-tier load chain</a></li>
+<li><a href="#verified-compressed-disc-sizes">Verified compressed disc sizes</a></li>
+<li><a href="#sting-lzss-framing">Sting-LZSS framing</a></li>
+<li><a href="#secondary-image-layout">Secondary image layout</a></li>
+<li><a href="#what-the-stages-contribute">What the stages contribute</a></li>
+<li><a href="#adjacent-runtime-payloads">Adjacent runtime payloads</a></li>
+<li><a href="#saturn-memory-map-used-by-this-chain">Saturn memory map used by this chain</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;F.&quot;;">
+<h2 id="three-tier-load-chain">Three-tier load chain</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 655.9 531" width="655.9" height="531" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 328 73 L 328 117" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 285.2 176 C 285.2 198 97.8 198 97.8 220" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 44.2 279 C 44.2 295 234 295 234 311" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 151.4 279 C 151.4 295 431.9 295 431.9 311" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 97.8 279 C 97.8 295 337.9 295 337.9 311" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 337.9 355 C 337.9 377 328 377 328 399" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 328 429 L 328 473" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 313.7 176 C 313.7 198 264.9 198 264.9 220 L 264.9 227.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 342.2 176 C 342.2 198 412.6 198 412.6 220 L 412.6 227.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 370.8 176 C 370.8 198 570.5 198 570.5 220 L 570.5 227.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="264.1" y="14" width="127.7" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="328" y="32.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="328">IP.BIN</tspan><tspan x="328" dy="15">0x06002000</tspan><tspan x="328" dy="15">32 KiB system area</tspan></text>
+<rect x="261.1" y="117" width="133.7" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="328" y="135.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="328">AAA.BIN</tspan><tspan x="328" dy="15">resident 0x06004000</tspan><tspan x="328" dy="15">137,800 B</tspan></text>
+<rect x="14" y="220" width="167.6" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="97.8" y="238.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="97.8">Primary overlay arena</tspan><tspan x="97.8" dy="15">0x06058000..0x060EFFFF</tspan><tspan x="97.8" dy="15">622,592 B</tspan></text>
+<rect x="188.5" y="311" width="90.9" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="234" y="329.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="234">BRIGHT.BIN</tspan><tspan x="234" dy="15">14,584 B</tspan></text>
+<rect x="396.4" y="311" width="71" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="431.9" y="329.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="431.9">CPK.BIN</tspan><tspan x="431.9" dy="15">121,320 B</tspan></text>
+<rect x="301.4" y="311" width="73" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="337.9" y="329.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="337.9">BRQ.BIN</tspan><tspan x="337.9" dy="15">257,132 B</tspan></text>
+<rect x="266.5" y="399" width="123" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="328" y="417.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="328">aaa_unpack_lzss()</tspan></text>
+<rect x="247.7" y="473" width="160.6" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="328" y="491.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="328">42 secondary stage packs</tspan><tspan x="328" dy="15">0x060B8000</tspan></text>
+<rect x="203.6" y="227.5" width="122.6" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="264.9" y="245.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="264.9">SDDRVSA.TSK</tspan><tspan x="264.9" dy="15">M68K sound driver</tspan></text>
+<rect x="348.2" y="227.5" width="128.8" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="412.6" y="245.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="412.6">IN_OUT.EXA</tspan><tspan x="412.6" dy="15">SCSP DSP program</tspan></text>
+<rect x="499" y="227.5" width="142.9" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="570.5" y="245.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="570.5">ENE00.BIN</tspan><tspan x="570.5" dy="15">unreferenced test stub</tspan></text>
+<rect x="266.8" y="86.5" width="122.3" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="328" y="98.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="328">first read 0x06004000</tspan></text>
+<rect x="130.7" y="183" width="121.6" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="191.5" y="194.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="191.5">selector 0x06003FFE</tspan><tspan x="191.5" dy="13">GFS file load</tspan></text>
+<rect x="279.5" y="362" width="106.8" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="332.9" y="373.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="332.9">compressed file to</tspan><tspan x="332.9" dy="13">0x0025B000</tspan></text>
+<rect x="269.7" y="436" width="116.5" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="328" y="447.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="328">decompress in place</tspan><tspan x="328" dy="13">text_start = setup</tspan></text>
+</svg>
+</div>
+</figure>
+<p>The resident <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c#L34"><code>main()</code></a> in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c"><code>src/AAA/boot.c</code></a> clears the primary arena, reads the selector at <code>0x06003FFE</code>, opens the corresponding GFS file, loads it at <code>0x06058000</code>, invalidates the SH-2 cache tags, and calls the overlay entry. <code>BRQ.BIN</code> sets <code>g_brq_fixtures</code> to <code>0x060B8000</code>; <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/sequence_callbacks.c#L67"><code>brq_load_sequence_step()</code></a> stages the selected compressed file at <code>0x0025B000</code> and calls <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/audio.c#L514"><code>aaa_unpack_lzss()</code></a> from <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/audio.c"><code>src/AAA/audio.c</code></a>.</p>
+<p>The runtime order is therefore:</p>
+<ol>
+<li>BIOS loads <code>IP.BIN</code> and transfers to <code>AAA.BIN</code> at <code>0x06004000</code>.</li>
+<li><code>AAA.BIN</code> initializes GFS, SCU DMA, VDP1/VDP2, SMPC, the 68000 sound driver, and the resident ADX state.</li>
+<li>The selector dispatches <code>BRIGHT.BIN</code>, <code>CPK.BIN</code>, or <code>BRQ.BIN</code> to <code>0x06058000</code>.</li>
+<li><code>BRQ.BIN</code> loads one of 42 floor/stage packs and exposes its first <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_render.h#L87"><code>BrqFixtureSet</code></a> at <code>0x060B8000</code>.</li>
+<li>The stage data points into the same decompressed image, while <code>setup</code>, actor constructors, and fixture constructors execute from the image&#39;s later code section.</li>
+<li>Shared actor pools and resident APIs remain in the primary <code>BRQ</code>/<code>AAA</code> images; the stage image supplies the floor-specific tables and the code selected for that floor.</li>
+</ol>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c"><code>src/AAA/boot.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/audio.c"><code>src/AAA/audio.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/sequence_callbacks.c"><code>src/BRQ/sequence_callbacks.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/work_area.c"><code>src/BRQ/work_area.c</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_render.h"><code>include/baroque/brq_render.h</code></a> establish the loader, destination, fixture pointer, and selector transitions.</p>
+<h2 id="verified-compressed-disc-sizes">Verified compressed disc sizes</h2>
+<p>The 42 names below are the complete secondary-pack set. Sizes are the retail compressed file sizes in bytes; the aggregate is <code>2,841,200</code> bytes. <code>BF04C</code>, <code>BF10F</code>, <code>BF11F</code>, <code>BF12F</code>, <code>BF13F</code>, <code>BF21_2</code>, and <code>BF21_3</code> are distinct disc files, not aliases for the unsuffixed names.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>File</th><th class="align-right">Bytes</th><th>File</th><th class="align-right">Bytes</th><th>File</th><th class="align-right">Bytes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>BF01.BIN</code></td><td class="align-right">59,586</td><td><code>BF02.BIN</code></td><td class="align-right">101,448</td><td><code>BF03.BIN</code></td><td class="align-right">75,626</td></tr>
+<tr><td><code>BF04.BIN</code></td><td class="align-right">107,114</td><td><code>BF04C.BIN</code></td><td class="align-right">103,706</td><td><code>BF05.BIN</code></td><td class="align-right">82,960</td></tr>
+<tr><td><code>BF06.BIN</code></td><td class="align-right">80,136</td><td><code>BF07.BIN</code></td><td class="align-right">79,806</td><td><code>BF08.BIN</code></td><td class="align-right">80,728</td></tr>
+<tr><td><code>BF09.BIN</code></td><td class="align-right">75,456</td><td><code>BF10.BIN</code></td><td class="align-right">80,646</td><td><code>BF10F.BIN</code></td><td class="align-right">82,716</td></tr>
+<tr><td><code>BF11.BIN</code></td><td class="align-right">85,616</td><td><code>BF11F.BIN</code></td><td class="align-right">87,928</td><td><code>BF12.BIN</code></td><td class="align-right">77,896</td></tr>
+<tr><td><code>BF12F.BIN</code></td><td class="align-right">79,674</td><td><code>BF13.BIN</code></td><td class="align-right">75,652</td><td><code>BF13F.BIN</code></td><td class="align-right">77,668</td></tr>
+<tr><td><code>BF14.BIN</code></td><td class="align-right">68,840</td><td><code>BF15.BIN</code></td><td class="align-right">65,646</td><td><code>BF16.BIN</code></td><td class="align-right">58,616</td></tr>
+<tr><td><code>BF17.BIN</code></td><td class="align-right">82,348</td><td><code>BF18.BIN</code></td><td class="align-right">60,134</td><td><code>BF19.BIN</code></td><td class="align-right">66,128</td></tr>
+<tr><td><code>BF20.BIN</code></td><td class="align-right">68,766</td><td><code>BF21.BIN</code></td><td class="align-right">70,592</td><td><code>BF21_2.BIN</code></td><td class="align-right">65,060</td></tr>
+<tr><td><code>BF21_3.BIN</code></td><td class="align-right">78,552</td><td><code>BF22.BIN</code></td><td class="align-right">26,694</td><td><code>BF22S.BIN</code></td><td class="align-right">28,018</td></tr>
+<tr><td><code>TOWN.BIN</code></td><td class="align-right">59,336</td><td><code>TOWN00.BIN</code></td><td class="align-right">57,520</td><td><code>TOWN01.BIN</code></td><td class="align-right">54,946</td></tr>
+<tr><td><code>TOWN02.BIN</code></td><td class="align-right">53,852</td><td><code>TOWN03.BIN</code></td><td class="align-right">54,470</td><td><code>TOWN04.BIN</code></td><td class="align-right">53,368</td></tr>
+<tr><td><code>TOWN05.BIN</code></td><td class="align-right">57,050</td><td><code>TOWN06.BIN</code></td><td class="align-right">56,424</td><td><code>TOWN07.BIN</code></td><td class="align-right">55,938</td></tr>
+<tr><td><code>LAB.BIN</code></td><td class="align-right">16,660</td><td><code>TRAIN.BIN</code></td><td class="align-right">51,444</td><td><code>TURO.BIN</code></td><td class="align-right">36,436</td></tr>
+</tbody>
+</table>
+</div>
+<p>All 42 streams decompress cleanly to the single <code>0x00</code> terminator. Every compressed file has an even byte length: 22 end at the terminator and 20 carry one trailing zero alignment byte. The total uncompressed extent is <code>6,893,852</code> bytes, from <code>38,232</code> bytes for <code>LAB.BIN</code> to <code>253,900</code> bytes for <code>BF04.BIN</code>.</p>
+<h2 id="sting-lzss-framing">Sting-LZSS framing</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/audio.c#L514"><code>aaa_unpack_lzss()</code></a> reads one command byte at a time:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Command</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>0x00</code></td><td>End of stream. The decoder returns the emitted byte count.</td></tr>
+<tr><td><code>0x01..0x7F</code></td><td>Copy that many literal bytes from the compressed stream to the destination.</td></tr>
+<tr><td><code>0x80..0xFF</code></td><td>Read one distance byte, then copy <code>(command &amp; 0x7F) + 3</code> bytes from <code>dst - distance - 1</code>. Overlap is intentional and implements the LZSS repeat run.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The compressed file is read to Low-WRAM scratch at <code>0x0025B000</code>; the destination is normally <code>0x060B8000</code> for a stage pack. The one-byte distance makes this an 8-bit-distance, 7-bit-length stream, distinct from the 1,024-byte-ring codec used by Cinepak archives.</p>
+<p>A worked <code>BF01.BIN</code> prefix demonstrates the framing: the first six bytes form a literal <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_render.h#L87"><code>BrqFixtureSet</code></a> prefix; a subsequent command with its high bit clear copies literal pointer/table bytes; a high-bit command copies an overlapping run from the already-emitted image. The first pointer in the resulting image is <code>0x060B80D8</code>, proving that the pack contains relocated runtime addresses rather than a file-relative archive that still needs a relocation pass.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/audio.c#L514"><code>aaa_unpack_lzss()</code></a> in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/audio.c"><code>src/AAA/audio.c</code></a>, the compressed-load branch in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/sequence_callbacks.c"><code>src/BRQ/sequence_callbacks.c</code></a>, and the <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_render.h#L87"><code>BrqFixtureSet</code></a> definition in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_render.h"><code>include/baroque/brq_render.h</code></a> provide the command, destination, and pointer evidence.</p>
+<h2 id="secondary-image-layout">Secondary image layout</h2>
+<p>All 42 decompressed images share the same two-section architecture:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Section</th><th class="align-right">Aggregate bytes</th><th>Address rule</th><th>Contents</th></tr>
+</thead>
+<tbody>
+<tr><td>Leading data</td><td class="align-right">6,295,840</td><td><code>0x060B8000 .. setup</code></td><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_render.h#L87"><code>BrqFixtureSet</code></a>, sprite packs, models, room/layout tables, lighting, spawn records, function-pointer tables, and other stage assets</td></tr>
+<tr><td>SH-2 code/tail</td><td class="align-right">598,012</td><td><code>setup .. end</code></td><td>Cygnus SH-2 prologues, stage setup callbacks, actor constructors, fixture constructors, literal pools, and final tail data</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>setup</code> is the per-file <code>text_start</code>. It is not always <code>0x060B8000</code>, and a flat-executable model that assumes <code>.text == load_address</code> misclassifies the leading tables as code. No local entry point occurs before <code>setup</code> in the 42-image survey. Only <code>1,006</code> bytes in aggregate occur after the final <code>RTS</code>; those bytes are final literal-pool/tail material, not a third code section.</p>
+<p>The first 72 bytes are a <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_render.h#L87"><code>BrqFixtureSet</code></a>. Its leading 16 bytes are the embedded <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_vram.h#L85"><code>BrqSpritePack</code></a>; the remaining fields point to the stage&#39;s setup function, lighting tables, layouts, tile/model arrays, spawn records, and fixture constructor table. Pointers are already linked for <code>0x060B8000</code>. <code>spawn_count</code> bounds the initial VRAM reservation loop; it does not prove that the spawn array ends at that count, because a later room entry can use an additional record sharing an already-reserved data pointer.</p>
+<p><code>TRAIN.BIN</code> is the explicit multi-set case: it contains four consecutive <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_render.h#L87"><code>BrqFixtureSet</code></a> records. The training-floor selector in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/work_area.c"><code>src/BRQ/work_area.c</code></a> advances <code>g_brq_fixtures</code> by record count, so a loader that assumes one header per file loses the deeper training-floor fixtures.</p>
+<p>The native Saturn overlay verifier now exercises the retail resident and
+setup callback boundary for every town pack. <code>TOWN.BIN</code> and
+<code>TOWN00.BIN</code> through <code>TOWN07.BIN</code> all decompress, run 10,000 SH-2
+instructions, avoid undefined behavior, remain resident, and converge at
+<code>0x0602306a</code>.</p>
+<h2 id="what-the-stages-contribute">What the stages contribute</h2>
+<p>The 42 files contain the floor-specific half of the actor/fixture runtime. Across the survey, stage <code>spawns[].create</code> pointers are local to the decompressed image, while some fixture constructors intentionally point back into <code>BRQ.BIN</code>. Repeated actor and fixture bodies are byte-identical after relocation across many floors; the disc format therefore behaves as a linked per-floor selection of a shared actor pool, not as 42 independent high-level programs.</p>
+<p><code>BRQ.BIN</code> supplies the stable API surface: room placement, actor scripts, sprite-region allocation, lighting, text, task, and resident audio calls. The stage image supplies the callback tables and the code selected by those tables. This is why a static caller scan restricted to the four primary images cannot classify every stage-only API as unused.</p>
+<h2 id="adjacent-runtime-payloads">Adjacent runtime payloads</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Payload</th><th class="align-right">Retail size</th><th>Destination</th><th>Role</th></tr>
+</thead>
+<tbody>
+<tr><td><code>AAA.BIN</code></td><td class="align-right">137,800 B</td><td><code>0x06004000</code></td><td>Resident kernel and SBL/ADX services</td></tr>
+<tr><td><code>BRIGHT.BIN</code></td><td class="align-right">14,584 B</td><td><code>0x06058000</code></td><td>Brightness calibration overlay</td></tr>
+<tr><td><code>CPK.BIN</code></td><td class="align-right">121,320 B</td><td><code>0x06058000</code></td><td>Cinepak/movie and backup-RAM overlay</td></tr>
+<tr><td><code>BRQ.BIN</code></td><td class="align-right">257,132 B</td><td><code>0x06058000</code></td><td>Gameplay overlay and stage loader</td></tr>
+<tr><td><code>IP.BIN</code></td><td class="align-right">32,768 B</td><td><code>0x06002000</code></td><td>Saturn system area; 7,724 active bytes</td></tr>
+<tr><td><code>SDDRVSA.TSK</code></td><td class="align-right">25,860 B</td><td><code>0x25A00000</code></td><td>Sega 68000 sound driver in SCSP RAM</td></tr>
+<tr><td><code>IN_OUT.EXA</code></td><td class="align-right">1,344 B</td><td><code>0x25A0B000</code></td><td>SCSP DSP effect image</td></tr>
+<tr><td><code>ENE00.BIN</code></td><td class="align-right">162 B</td><td>linked for <code>0x060E0000</code></td><td>Unreferenced overlay test stub</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>ENE00.BIN</code> is structurally separate from the 42 stage packs. Its six-byte header is followed by four small SH-2 stubs and the string <code>Over Lay TEST PROGRAM</code>; it is not loaded by the primary overlay loop in the retail runtime.</p>
+<h2 id="saturn-memory-map-used-by-this-chain">Saturn memory map used by this chain</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Region</th><th>Address range</th><th>Runtime use</th></tr>
+</thead>
+<tbody>
+<tr><td>High WRAM</td><td><code>0x06000000..0x060FFFFF</code></td><td>Resident, primary overlay, secondary stage image, stack, and DMA table</td></tr>
+<tr><td>Persistent work</td><td><code>0x06001000..0x060037FF</code></td><td>Cross-overlay <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/sys.h#L63"><code>BaroqueWorkRam</code></a>/save state; cleared once at cold boot</td></tr>
+<tr><td>Resident AAA</td><td><code>0x06004000..0x06056D9C</code></td><td>SBL, ADX, rendering, GFS, SMPC, and overlay dispatcher</td></tr>
+<tr><td>Primary overlay arena</td><td><code>0x06058000..0x060EFFFF</code></td><td>One of <code>BRIGHT</code>, <code>CPK</code>, or <code>BRQ</code>; cleared before every load</td></tr>
+<tr><td>Secondary stage arena</td><td><code>0x060B8000..0x060F5FCC</code></td><td>Decompressed stage image; <code>BF04.BIN</code> is the largest observed image</td></tr>
+<tr><td>Master stack</td><td><code>0x060F0000..0x060FBFFF</code>, <code>r15 = 0x060FC000</code></td><td>Stack zone; largest stage leaves 24,628 bytes below the initial stack pointer</td></tr>
+<tr><td>Low WRAM</td><td><code>0x00200000..0x002FFFFF</code></td><td>CD/GFS staging, text and texture buffers, LZSS scratch, and CPK heap</td></tr>
+<tr><td>VDP1 VRAM</td><td><code>0x25C00000..0x25C7FFFF</code></td><td>Command tables, Gouraud tables, CLUTs, sprites, and CPK movie ring</td></tr>
+<tr><td>VDP2 VRAM</td><td><code>0x25E00000..0x25E7FFFF</code></td><td>Scroll-plane cells/maps and CPK movie bitmap banks</td></tr>
+<tr><td>CRAM</td><td><code>0x25F00000..0x25F00FFF</code></td><td>15-bit or 24-bit palette RAM</td></tr>
+<tr><td>SCSP sound RAM</td><td><code>0x25A00000..0x25A7FFFF</code></td><td>68000 code/data, tone/sequence banks, ADX PCM rings, and DSP image</td></tr>
+</tbody>
+</table>
+</div>
+<p>The primary overlay and secondary stage arenas overlap in address space by design: the stage image is loaded into the high end of the <code>BRQ</code> arena after <code>BRQ.BIN</code> is resident, and its maximum extent is checked against the initial master stack boundary.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <code>docs/formats.md</code>, <code>docs/program-map.md</code>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/audio.c"><code>src/AAA/audio.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c"><code>src/AAA/boot.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/sequence_callbacks.c"><code>src/BRQ/sequence_callbacks.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/work_area.c"><code>src/BRQ/work_area.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_render.h"><code>include/baroque/brq_render.h</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/saturn/hw.h"><code>include/saturn/hw.h</code></a> provide the file inventory, decoder, pointers, and memory addresses.</p>
+<p>The measured town subset is preserved as <a href="town-overlay-verification.html">town-overlay-verification.md</a> alongside the verifier command.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="kept-constructs.html">&larr; E. Kept constructs and non-C units</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="town-overlay-verification.html">G. Retail town-overlay verification &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

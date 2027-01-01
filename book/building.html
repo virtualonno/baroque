@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building and checking the images | Baroque Technical Reference</title>
+<meta name="description" content="This repository rebuilds all four primary High-WRAM SH-2 executables plus the SCSP-DSP effect image of the May 1998 Japanese Sega Saturn release...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/baroque/book/building.html">
+<meta property="og:url" content="https://virtualonno.github.io/baroque/book/building.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Building and checking the images | Baroque Technical Reference">
+<meta property="og:description" content="This repository rebuilds all four primary High-WRAM SH-2 executables plus the SCSP-DSP effect image of the May 1998 Japanese Sega Saturn release...">
+<meta property="og:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Building and checking the images | Baroque Technical Reference">
+<meta name="twitter:description" content="This repository rebuilds all four primary High-WRAM SH-2 executables plus the SCSP-DSP effect image of the May 1998 Japanese Sega Saturn release...">
+<meta name="twitter:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Building and checking the images","description":"This repository rebuilds all four primary High-WRAM SH-2 executables plus the SCSP-DSP effect image of the May 1998 Japanese Sega Saturn release...","url":"https://virtualonno.github.io/baroque/book/building.html","isPartOf":{"@type":"WebSite","name":"Baroque","url":"https://virtualonno.github.io/baroque/"},"image":"https://virtualonno.github.io/baroque/assets/social-preview.png","dateModified":"2027-01-01T06:37:05Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Baroque","item":"https://virtualonno.github.io/baroque/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Building and checking the images","item":"https://virtualonno.github.io/baroque/book/building.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix A. Building and checking the images</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix A</p>
+<h1 id="building-and-checking-the-images">Building and checking the images</h1>
+</header>
+<section class="chapter-lead">
+<p>This repository rebuilds all four primary High-WRAM SH-2 executables plus the SCSP-DSP effect image of the May 1998 Japanese Sega Saturn release of Baroque (<code>T-33901G</code>, V1.004, mastered <code>1998-04-10</code>) from whole compiled and assembled objects with zero retail gap inputs: <code>BRIGHT.BIN</code> (14,584 B), <code>AAA.BIN</code> (137,800 B), <code>CPK.BIN</code> (121,320 B), <code>BRQ.BIN</code> (257,132 B), and <code>IN_OUT.EXA</code> (1,344 B). Compare each individual linked file against the reference sizes and SHA-256 digests in <a href="../index.html">README.md</a>, not against a raw disc track or ISO image.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#three-compiler-composition-and-pinned-tool-hashes">Three-compiler composition and pinned tool hashes</a></li>
+<li><a href="#per-unit-compiler-recipes-and-flags">Per-unit compiler recipes and flags</a></li>
+<li><a href="#reference-comparison-archives">Reference comparison archives</a></li>
+<li><a href="#link-order-cross-overlay-symbol-bridge-and-brq-object-boundaries">Link order, cross-overlay symbol bridge, and BRQ object boundaries</a></li>
+<li><a href="#standalone-public-verification-buildsh">Standalone public verification (build.sh)</a></li>
+<li><a href="#verification-boundaries">Verification boundaries</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;A.&quot;;">
+<h2 id="three-compiler-composition-and-pinned-tool-hashes">Three-compiler composition and pinned tool hashes</h2>
+<p>No retail binaries, Sega SDK headers or archives, CRI middleware archives, or compiler executables are committed in this repository. Reproducing all five images requires five pinned host Win32 SH COFF tools supplied locally. None of these five <code>.exe</code> files are original Sega- or Cygnus-shipped Win32 binaries: all five (<code>cpp-sh-96q3.exe</code>, <code>cc1-sh-96q3.exe</code>, <code>cc1-95q3.exe</code>, <code>as-sh-96q3.exe</code>, and <code>ld-sh-96q3.exe</code>) are source-built Win32 reconstructions of Cygnus GNU GCC <code>2.7-96Q3</code> (<code>SOA-960904</code>), Cygnus GNU <code>binutils cygnus-2.6-96q3</code>, and a <code>2.7-95Q3</code>-compatible Cygnus SH compiler:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Tool binary</th><th class="align-right">Size</th><th>SHA-256</th><th>Role and provenance</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cpp-sh-96q3.exe</code></td><td class="align-right">115,712 B</td><td class="cell-hash"><code>39f417665d396c4fc85fa35e468bc1bd90f239e136e22467866e2b2954a440e8</code></td><td>Source-built Win32 reconstruction of Cygnus GNU SH-2 GCC <code>2.7-96Q3</code> (<code>SOA-960904</code>) C preprocessor</td></tr>
+<tr><td><code>cc1-sh-96q3.exe</code></td><td class="align-right">1,509,376 B</td><td class="cell-hash"><code>db1e6a5c2112c8709bbb97595af8fa3159a38bed7281ad6e6621e0db3936c579</code></td><td>Source-built Win32 reconstruction of Cygnus GNU SH-2 GCC <code>2.7-96Q3</code> (<code>SOA-960904</code>) C compiler (all of <code>BRIGHT</code>, <code>AAA</code>, <code>BRQ</code>, <code>IN_OUT</code>, and <code>CPK</code> front end / newer units)</td></tr>
+<tr><td><code>cc1-95q3.exe</code></td><td class="align-right">1,522,353 B</td><td class="cell-hash"><code>9e7d37ec2126842a27ab812374fb8fa43cf112ed38d1ad3edf67e0ea9ecbc5c6</code></td><td>Source-built Win32 reconstruction of a <code>2.7-95Q3</code>-compatible Cygnus SH compiler for 33 units inside <code>CPK.BIN</code> (provenance below)</td></tr>
+<tr><td><code>as-sh-96q3.exe</code></td><td class="align-right">363,520 B</td><td class="cell-hash"><code>e2068f67ff9dbd4d442bf16936d628a9bcdf5adf0cc3c06ff4d1d38efdde1f4f</code></td><td>Source-built Win32 reconstruction of Cygnus GNU SH COFF assembler (<code>binutils cygnus-2.6-96q3</code>)</td></tr>
+<tr><td><code>ld-sh-96q3.exe</code></td><td class="align-right">338,944 B</td><td class="cell-hash"><code>22e4aec11e9c2e53a74e56168e5ae9bbb10ba9c89780e907f0e7c5af11f23ceb</code></td><td>Source-built Win32 reconstruction of Cygnus GNU SH COFF linker (<code>binutils cygnus-2.6-96q3</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>BRIGHT.BIN</code>, <code>AAA.BIN</code>, <code>BRQ.BIN</code>, and <code>IN_OUT.EXA</code> compile exclusively with <code>cc1-sh-96q3.exe</code> and <code>as-sh-96q3.exe</code>. Inside <code>CPK.BIN</code>&#39;s 25,152-byte <code>CPK Version 1.20 1995-10-05</code> block (<code>0x060631B8–0x060693F8</code>), three SH toolchains appear side by side (see <a href="history.html">history.md</a>):</p>
+<ul>
+<li>Source-built Cygnus <code>2.7-96Q3</code> (<code>cc1-sh-96q3.exe</code>) compiles Sting&#39;s movie front end, backup UI, display/DMA tail, and the remaining Cinepak 1.20 units (<code>cpk_err.c</code>, <code>cpk_mng.c</code>, <code>cpk_snd.c</code>, <code>cpk_pcm_bridge.c</code>, and the 22 units using the <code>cpk-pools</code> configuration in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/config/baroque/flags.tsv"><code>config/baroque/flags.tsv</code></a>).</li>
+<li>Reconstructed Cygnus 95Q3-compatible <code>cc1-95q3.exe</code> compiles 33 Cinepak 1.20 units under the <code>cpk-95q3-sh</code> configuration in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/config/baroque/flags.tsv"><code>config/baroque/flags.tsv</code></a>. This binary is not an original Sega-distributed 1995 executable; it is a compatible period C compiler reconstructed from Cygnus <code>2.6-95Q2</code> plus Jim Wilson&#39;s pre-1995-10-05 SH patches (<code>1995-03-22</code> SH changes, <code>1995-07-28</code> <code>r0+rN</code> address-reload peepholes, <code>1995-08-21</code> <code>output_stack_adjust</code> interrupt-safety fix, GCC 2.7.0 <code>reload1.c</code> with <code>last_spill_reg</code> reset and <code>udivsi3</code>/<code>divsi3</code>/<code>mulsi3_call</code>/<code>block_move_real</code> expanders, and GCC 2.7.1 SH widening multiply and high-part patterns <code>mulsidi3</code>/<code>umulsidi3</code>/<code>smulsi3_highpart</code>/<code>umulsi3_highpart</code>).</li>
+<li>The three 15-bit RGB555 Cinepak decoder callbacks at <code>0x06068ED4–0x060693F8</code> (1,316 bytes: <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S#L29"><code>_cpk_expand_codebook16</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S#L519"><code>_cpk_draw_intra16</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S#L573"><code>_cpk_draw_inter16</code></a>) exhibit Hitachi SHC-consistent codegen (descending <code>r14..r8</code> register-save prologues and <code>xtrct</code> pixel loops). Because no matching period Hitachi SHC binary is staged in this build, those three callbacks are retained as documented SH-2 assembly in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S"><code>src/CPK/cpk/cpk_decode16.S</code></a> and assembled with <code>as-sh-96q3.exe</code> (see <a href="assembly.html">assembly.md</a>).</li>
+</ul>
+<h2 id="per-unit-compiler-recipes-and-flags">Per-unit compiler recipes and flags</h2>
+<p>The build applies per-unit flags recorded in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/config/baroque/flags.tsv"><code>config/baroque/flags.tsv</code></a> rather than a single global command line. Include search order places this repository&#39;s <code>include/</code> ahead of the external Cygnus <code>2.7-96Q3</code> <code>INCLUDE</code> root (<code>@sdk0</code>).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Recipe</th><th>Compiler</th><th>Flags</th><th><code>zero_pool_fill</code></th><th>Unit count and scope</th></tr>
+</thead>
+<tbody>
+<tr><td>Default</td><td><code>cc1-sh-96q3.exe</code></td><td><code>-m2 -O2</code></td><td>No</td><td>All remaining C units across <code>BRIGHT</code>, <code>AAA</code>, <code>CPK</code>, and <code>BRQ</code></td></tr>
+<tr><td><code>cygnus-libc</code></td><td><code>cc1-sh-96q3.exe</code></td><td><code>-O2 -fno-builtin</code> (SH-1, no <code>-m2</code>)</td><td>No</td><td>7 newlib units in <code>src/AAA/cygnus/</code> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/abort.c#L4"><code>abort</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/atexit.c#L4"><code>atexit</code></a>, <code>mallocr</code>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/strncpy.c#L4"><code>strncpy</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/memcmp.c#L6"><code>memcmp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/strncmp.c#L6"><code>strncmp</code></a>, <code>syscalls</code>)</td></tr>
+<tr><td><code>cygnus-sh1</code></td><td><code>cc1-sh-96q3.exe</code></td><td><code>-O2</code> (SH-1, no <code>-m2</code>)</td><td>No</td><td>13 Cygnus runtime units (<code>AAA</code>: <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/malloc.c#L4"><code>malloc</code></a>, <code>main_ctors</code>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/raise.c#L4"><code>raise</code></a>, <code>sbrkr</code>, <code>signalr</code>; <code>BRQ</code>: <code>dp_bit</code>, <code>fp_bit</code>, <code>muldi3</code>, <code>wide_integer</code>; <code>CPK</code>: <code>dp_bit</code>, <code>fp_bit</code>, <code>muldi3</code>, <code>lshrdi3</code>)</td></tr>
+<tr><td><code>cdc</code></td><td><code>cc1-sh-96q3.exe</code></td><td><code>-m2 -O0</code></td><td>No</td><td>7 SBL CD-Block units in <code>src/AAA/sbl/cdc/cdc_*.c</code> (<code>host</code>, <code>drive</code>, <code>status</code>, <code>filter</code>, <code>play</code>, <code>sector</code>, <code>file</code>)</td></tr>
+<tr><td><code>sound</code></td><td><code>cc1-sh-96q3.exe</code></td><td><code>-m2 -O0</code></td><td>No</td><td>2 SBL sound/DSP units (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/snd/snd.c"><code>src/AAA/sbl/snd/snd.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/dma/dsp.c"><code>src/AAA/sbl/dma/dsp.c</code></a>)</td></tr>
+<tr><td><code>peripheral</code></td><td><code>cc1-sh-96q3.exe</code></td><td><code>-m2 -O0</code></td><td>No</td><td>1 SBL SMPC sample unit (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/per/per_sample.c"><code>src/AAA/sbl/per/per_sample.c</code></a>)</td></tr>
+<tr><td><code>cpk-display</code></td><td><code>cc1-sh-96q3.exe</code></td><td><code>-m2 -O0</code></td><td>No</td><td>3 movie display units (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/movie/movie_display.c"><code>src/CPK/movie/movie_display.c</code></a>, <code>movie_display.commands.c</code>, <code>movie_display.rotation.c</code>)</td></tr>
+<tr><td><code>cpk-pools</code></td><td><code>cc1-sh-96q3.exe</code></td><td><code>-m2 -O2</code></td><td>Yes</td><td>22 Cinepak 1.20 units in <code>src/CPK/cpk/</code> whose constant pools and switch tables pad with <code>0x0000</code> instead of SH <code>nop</code> (<code>0x0009</code>)</td></tr>
+<tr><td><code>cpk-95q3-sh</code></td><td><code>cc1-95q3.exe</code></td><td><code>-m2 -O2 -fno-omit-frame-pointer</code></td><td>Yes</td><td>33 Cinepak 1.20 units in <code>src/CPK/cpk/</code> (<code>cpk_byte_time.c</code> through <code>cpk_timer.c</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Many C units include initialized data tables from sibling <code>.inc</code> files (for example <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/player/item_catalog.inc"><code>src/BRQ/player/item_catalog.inc</code></a> or <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/codec/adx_data.inc"><code>src/AAA/codec/adx_data.inc</code></a>). Compile only the owning <code>.c</code> translation unit; the linker script places its <code>.text</code> and <code>.data</code> sections independently.</p>
+<h2 id="reference-comparison-archives">Reference comparison archives</h2>
+<p>All Cygnus runtime members used by <code>AAA.BIN</code>, <code>CPK.BIN</code>, and <code>BRQ.BIN</code> are compiled or assembled from source in <code>src/shared/cygnus/</code> and per-program wrappers (<code>src/*/cygnus/</code>). The six period Cygnus <code>2.7-96Q3</code> archives listed in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/config/baroque/libraries.tsv"><code>config/baroque/libraries.tsv</code></a> serve only as byte-level provenance references and are never linked into the build:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Archive ID</th><th>Cygnus <code>2.7-96Q3</code> path</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cygnus-libc-default</code></td><td><code>LIB/LIBC.A</code> (SH-1)</td><td class="cell-hash"><code>57803cfb07f28a8b2cd5c7ff549a34985d2012d3b8a843151034ac72d2aab309</code></td></tr>
+<tr><td><code>cygnus-libm-default</code></td><td><code>LIB/LIBM.A</code> (SH-1)</td><td class="cell-hash"><code>555e9990c71a96770ff1d88634a10be61354eaf5895a26a24fba7c06f194c48a</code></td></tr>
+<tr><td><code>cygnus-libgcc-default</code></td><td><code>LIB/LIBGCC.A</code> (SH-1)</td><td class="cell-hash"><code>23fffdf1889387b0622fc640c63a5e527cf6b4f979a87bca40dfa2c19a7b6a81</code></td></tr>
+<tr><td><code>cygnus-libc-m2</code></td><td><code>LIB/M2/LIBC.A</code> (SH-2)</td><td class="cell-hash"><code>b28a96e547beb0e4afda38c9f5154f6534f421687990e9243f8e7e64513aca7c</code></td></tr>
+<tr><td><code>cygnus-libm-m2</code></td><td><code>LIB/M2/LIBM.A</code> (SH-2)</td><td class="cell-hash"><code>5b878100d155c3102716ada9dc7228edd3e9cf5257b2164c2faca7605159969a</code></td></tr>
+<tr><td><code>cygnus-libgcc-m2</code></td><td><code>LIB/M2/LIBGCC.A</code> (SH-2)</td><td class="cell-hash"><code>a14ebd01aeae6884c32ff8bdc66f285587a7839b9ae78c563916c6a5bc8cc669</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="link-order-cross-overlay-symbol-bridge-and-brq-object-boundaries">Link order, cross-overlay symbol bridge, and BRQ object boundaries</h2>
+<p>Six linker scripts under <code>link/</code> establish exact COFF object placement and section alignment:</p>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/aaa.ld"><code>link/aaa.ld</code></a>: places 120 <code>.text</code> objects from <code>0x06004000</code>, <code>.data</code> from <code>0x06023900</code>, and C-owned relocatable <code>.bss</code> from <code>0x06025A50</code> through <code>_end = 0x06056D9C</code>, with 14 relocatable section/interior-entry assignments and only one fixed absolute hardware binding (<code>_g_spr_dma_table = 0x060FC000</code>).</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/aaa_syms.ld"><code>link/aaa_syms.ld</code></a>: exports 943 absolute SH COFF symbols (<code>_aaa_*</code>, <code>_GFS_*</code>, <code>_SCL_*</code>, <code>_SPR_*</code>, <code>_SND_*</code>, <code>_adx*</code>, resident globals) included by all three primary overlay linker scripts (<code>INCLUDE &quot;link/aaa_syms.ld&quot;</code>).</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/bright.ld"><code>link/bright.ld</code></a>: places 4 <code>.text</code> objects at <code>0x06058000</code> (<code>bright_main.o</code>, <code>text_renderer.o</code>, <code>scl_color.o</code>, <code>dma_cpu.o</code>), <code>.data</code> at <code>0x0605ABF0</code>, <code>.bss</code> at <code>0x0605B900</code>.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/cpk.ld"><code>link/cpk.ld</code></a>: places 94 <code>.text</code> objects at <code>0x06058000</code>, <code>.data</code> at <code>0x06074D60</code>, C-owned relocatable <code>.bss</code> at <code>0x060759F0–0x060ED140</code>, plus the uncached slave-mailbox alias <code>_g_cpk_slv_func_uc = ABSOLUTE(_g_cpk_slv_func + 0x20000000)</code>.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/brq.ld"><code>link/brq.ld</code></a>: places 277 <code>.text</code> objects at <code>0x06058000</code>, <code>.data</code> at <code>0x0608B860</code>, C-owned relocatable <code>.bss</code> at <code>0x06096C70–0x060A36B4</code>, plus 32 relocatable symbol assignments.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/in_out.ld"><code>link/in_out.ld</code></a>: places <code>in_out.o(.data)</code> at SCSP Sound RAM <code>0x25A0B000</code> (<code>1,344 B</code>, zero SH-2 code partition).</li>
+</ul>
+<p>Two BRQ object boundaries illustrate how COFF alignment and cross-routine literal pools interact with <code>ld-sh-96q3.exe</code>:</p>
+<ul>
+<li>The palette sequence ends with halfword <code>0x8000</code> at <code>0x06087B84</code> (330 bytes from its input section start); <code>ld-sh-96q3.exe</code> pads the following input section with two zero bytes to restore longword alignment.</li>
+<li>The line-window code ends at <code>0x06089C08</code>, immediately followed by 16 bytes of big-endian quiet-NaN and fraction masks emitted before the <code>dp_bit.o</code> <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/fp_bit.c#L64"><code>FP_PACK</code></a> (<code>_pack_d</code>) helper. Similarly, division by ten in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/util.c#L32"><code>brq_u32_to_digits()</code></a> loads the constant <code>0xCCCCCCCD</code> at <code>0x06058C24</code>, four bytes before its own entry label. Verifying object <code>.text</code> sections whole rather than routine-by-routine preserves these cross-boundary pool constants.</li>
+</ul>
+<h2 id="standalone-public-verification-buildsh">Standalone public verification (<code>build.sh</code>)</h2>
+<p><code>build.sh</code>, the shared ISO C99 helper <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/config/baroque/build_tool.c"><code>config/baroque/build_tool.c</code></a>, the declarative link tables under <code>config/baroque/link/</code> (<code>programs.tsv</code>, <code>&lt;PROGRAM&gt;.ld</code>, <code>&lt;PROGRAM&gt;.units.tsv</code>), and the build tables <code>config/baroque/{builds.tsv,sections.tsv,flags.tsv,tools.tsv,headers.sha256,libraries.tsv}</code> reproduce all five retail images directly from the committed source tree. In a POSIX shell with <code>sha256sum</code> (or <code>shasum</code>) and a C99 host compiler (<code>cc</code>, <code>gcc</code>, <code>clang</code>, <code>zig cc</code>, or <code>cl</code>; override via <code>HOST_CC</code>), point environment variables at your local pinned tools and external Cygnus <code>2.7-96Q3</code> <code>INCLUDE</code> directory (<code>@sdk0</code> in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/config/baroque/headers.sha256"><code>config/baroque/headers.sha256</code></a>):</p>
+<pre class="listing"><code class="language-sh">export SATURN_CPP=&quot;$tools/cpp-sh-96q3.exe&quot;
+export SATURN_CC1=&quot;$tools/cc1-sh-96q3.exe&quot;
+export SATURN_CC1_95Q3=&quot;$tools/cc1-95q3.exe&quot;
+export SATURN_AS=&quot;$tools/as-sh-96q3.exe&quot;
+export SATURN_LD=&quot;$tools/ld-sh-96q3.exe&quot;
+export SATURN_SDK0=&quot;$headers&quot;
+sh build.sh
+</code></pre>
+<p>Run <code>sh build.sh --help</code> for the complete list of flags and environment variables (<code>--build-dir DIR</code> / <code>SATURN_OUT</code>, <code>-j N</code> / <code>JOBS</code>, <code>--report DIR</code>, <code>HOST_CC</code>, and optional <code>[PROGRAM...]</code> filtering). The script compiles <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/config/baroque/build_tool.c"><code>config/baroque/build_tool.c</code></a> once into the build directory, preprocesses <code>.S</code> units, runs C units through <code>cpp</code> and <code>cc1</code> (using <code>SATURN_CC1_95Q3</code> for the 33 <code>cpk-95q3-sh</code> units in <code>CPK.BIN</code>), applies <code>zero-pool-fill</code> and multi-section GAS 2.7 <code>split-asm</code> / <code>rewrite-split-ld</code> through <code>build_tool</code> where needed, links SH COFF images and extracts flat binaries via <code>build_tool coff-to-bin</code> to <code>${SATURN_OUT:-build}/&lt;COMPONENT&gt;/linked.bin</code>, and verifies each SHA-256 digest before advancing. <code>.github/workflows/verify.yml</code> publishes the committed objdiff match reports from verified local builds without compiling in CI. If a linked image diverges, verify tool hashes, include order (<code>include/</code> before <code>@sdk0</code>), and per-unit flags first, then inspect object order and alignment at the first differing byte.</p>
+<h2 id="verification-boundaries">Verification boundaries</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Artifact or behaviour</th><th>Verified status</th><th>Scope</th></tr>
+</thead>
+<tbody>
+<tr><td><code>BRIGHT.BIN</code>, <code>AAA.BIN</code>, <code>CPK.BIN</code>, <code>BRQ.BIN</code>, <code>IN_OUT.EXA</code> (including <code>g_adx_dsp_program</code>, <code>cpk_dsp.S</code>, and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/SCSP/in_out.c"><code>src/SCSP/in_out.c</code></a>)</td><td>Byte-exact SHA-256 match + <code>+0x100</code> shift-check PASS (<code>5/5</code>)</td><td>Whole-object link from <code>src/</code> with zero retail gap inputs under the pinned tools above</td></tr>
+<tr><td><code>IP.BIN</code> (32,768 B; 7,724 B active)</td><td>Not rebuilt</td><td>Documented from retail disc LBA 0–15 (<a href="formats.html">formats.md</a>); remains on reader&#39;s media</td></tr>
+<tr><td><code>SDDRVSA.TSK</code> (25,860 B)</td><td>Native source assembly and execution verified</td><td><a href="sddrvsa-m68k.html"><code>sddrvsa_m68k.md</code></a> plus semantic declarations in <a href="https://github.com/virtualonno/baroque/blob/master/docs/sddrvsa_data.asm"><code>sddrvsa_data.asm</code></a> assemble without a retail input to SHA-256 <code>bb8e3c2ec245cab025250af606266716f92f220745939f71d694b38bfd2663e0</code>; the installed Baroque engine repeats the exact comparison and sound-bank playback, while retail remains an independent oracle (<a href="sddrvsa.html"><code>docs/sddrvsa.md</code></a>)</td></tr>
+<tr><td>42 secondary SH-2 stage overlays (<code>BF*.BIN</code>, <code>TOWN*.BIN</code>, <code>LAB.BIN</code>, <code>TRAIN.BIN</code>, <code>TURO.BIN</code>)</td><td>Not rebuilt</td><td>LZSS-compressed <code>0x060B8000</code> stage bundles (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_render.h#L87"><code>BrqFixtureSet</code></a> + stage callbacks) on retail media</td></tr>
+<tr><td>Unreferenced <code>ENE00.BIN</code> (162 B) and <code>MENU.SLB</code> (2,575 B)</td><td>Not rebuilt</td><td>Documented from retail media (<a href="findings.html">findings.md</a>)</td></tr>
+<tr><td>Deterministic dual-SH2 Sega Saturn emulator execution</td><td>Verified (<code>4/4</code> scenarios equal, <code>0</code> UB)</td><td>Deterministic side-by-side parity over <code>605,861,825</code> SH-2 instructions across <code>boot_aaa_cpk</code> (350 frames), <code>title_skip_menu</code> (1,250 frames), <code>brightness_calibration</code> (2,500 frames), and <code>new_game_brq</code> (2,600 frames) with all five rebuilt images (<code>AAA</code>, <code>CPK</code>, <code>BRIGHT</code>, <code>BRQ</code>, <code>IN_OUT</code>) mounted; 1-byte mutation probes verified divergence detection in <code>BRIGHT.BIN</code>, <code>BRQ.BIN</code>, and <code>IN_OUT.EXA</code> (<a href="hardware-and-runtime.html">hardware-and-runtime.md</a>)</td></tr>
+<tr><td>Real Sega Saturn console hardware execution</td><td>Not verified</td><td>No physical Saturn console trace has been recorded; byte-exact linking and deterministic dual-SH2 emulator parity establish exact equivalence under the pinned tools and emulator</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="findings.html">&larr; 10. Preservation findings</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="build-identities.html">B. Build identities and link contracts &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

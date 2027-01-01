@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procedural Neuro Tower floor generation and room fixtures | Baroque Technical Reference</title>
+<meta name="description" content="Every Neuro Tower floor is synthesized in memory on entry into brq_setup_floor() (src/BRQ/floor_setup.c) from the stage fixture pack loaded at 0x060B8000...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/baroque/book/systems--dungeon-generation.html">
+<meta property="og:url" content="https://virtualonno.github.io/baroque/book/systems--dungeon-generation.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Procedural Neuro Tower floor generation and room fixtures | Baroque Technical Reference">
+<meta property="og:description" content="Every Neuro Tower floor is synthesized in memory on entry into brq_setup_floor() (src/BRQ/floor_setup.c) from the stage fixture pack loaded at 0x060B8000...">
+<meta property="og:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Procedural Neuro Tower floor generation and room fixtures | Baroque Technical Reference">
+<meta name="twitter:description" content="Every Neuro Tower floor is synthesized in memory on entry into brq_setup_floor() (src/BRQ/floor_setup.c) from the stage fixture pack loaded at 0x060B8000...">
+<meta name="twitter:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Procedural Neuro Tower floor generation and room fixtures","description":"Every Neuro Tower floor is synthesized in memory on entry into brq_setup_floor() (src/BRQ/floor_setup.c) from the stage fixture pack loaded at 0x060B8000...","url":"https://virtualonno.github.io/baroque/book/systems--dungeon-generation.html","isPartOf":{"@type":"WebSite","name":"Baroque","url":"https://virtualonno.github.io/baroque/"},"image":"https://virtualonno.github.io/baroque/assets/social-preview.png","dateModified":"2027-01-01T06:37:05Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Baroque","item":"https://virtualonno.github.io/baroque/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Procedural Neuro Tower floor generation and room fixtures","item":"https://virtualonno.github.io/baroque/book/systems--dungeon-generation.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 7. Procedural Neuro Tower floor generation and room fixtures</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 7</p>
+<h1 id="procedural-neuro-tower-floor-generation-and-room-fixtures">Procedural Neuro Tower floor generation and room fixtures</h1>
+</header>
+<section class="chapter-lead">
+<p>Every Neuro Tower floor is synthesized in memory on entry into <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/floor_setup.c#L6"><code>brq_setup_floor()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/floor_setup.c"><code>src/BRQ/floor_setup.c</code></a>) from the stage fixture pack loaded at <code>0x060B8000</code> (<code>g_brq_fixtures</code>). The generator places multi-sector room templates onto an 8×8 sector grid (64×64 tiles), wires chain passages between adjacent rooms, routes secondary loop corridors across empty sectors, seals unlinked doorways, and spawns room-bound lighting, walls, enemies, items, and trap fixtures.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#grid-representation-and-coordinate-system">Grid representation and coordinate system</a></li>
+<li><a href="#ownership-and-generation-flow">Ownership and generation flow</a></li>
+<li><a href="#room-placement-entries-and-three-pass-linking">Room placement, entries, and three-pass linking</a></li>
+<li><a href="#room-fixtures-and-flare-traps">Room fixtures and flare traps</a></li>
+<li><a href="#worked-corridor-and-junction-examples">Worked corridor and junction examples</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;7.&quot;;">
+<h2 id="grid-representation-and-coordinate-system">Grid representation and coordinate system</h2>
+<p>Floor geometry occupies two fixed BSS tables declared in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_dungeon.h"><code>include/baroque/brq_dungeon.h</code></a>: <code>g_brq_floor_grid[4096]</code> (16,384 bytes, 64×64 <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/saturn/types.h#L13"><code>Uint32</code></a> cells) and <code>g_brq_sector_rooms[64]</code> (64 bytes, 8×8 sector-to-room indices where <code>255</code> marks an unoccupied sector). Each sector covers <code>8×8</code> tiles, and each tile spans <code>128×128</code> world units (<code>0x00800000</code> in Q16 fixed-point). Sector <code>(sx, sz)</code> maps to world base <code>x = (sx * 8) &lt;&lt; 23 - 0x10000000</code> and <code>z = 0x10000000 - ((sz * 8) &lt;&lt; 23)</code>, placing the 8,192×8,192 world square symmetrically around <code>(0, 0)</code>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th><code>g_brq_floor_grid</code> bitfield</th><th>Mask</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td>Bits 0–7</td><td><code>0x000000FF</code></td><td>Tile ID: <code>0x00–0xEB</code> room tiles, <code>0xEC</code> N–S straight, <code>0xED</code> E–W straight, <code>0xEE–0xF1</code> corners, <code>0xF2</code> 4-way crossroad, <code>0xF7–0xFA</code> T-junctions, <code>0xFB–0xFE</code> doorway thresholds, <code>0xFF</code> empty</td></tr>
+<tr><td>Bits 8–13</td><td><code>0x00003F00</code></td><td>Wall and sealed-door mask (<code>0x0100</code>, <code>0x1100</code>, <code>0x2100</code>, <code>0x3100</code> written by <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/junctions.c#L143"><code>brq_seal_exit()</code></a>)</td></tr>
+<tr><td>Bits 14–15</td><td><code>0x0000C000</code></td><td>Clockwise 90-degree tile rotation (<code>0x0000</code>, <code>0x4000</code>, <code>0x8000</code>, <code>0xC000</code>), unpacked 4 per byte MSB-first</td></tr>
+<tr><td>Bits 16–21</td><td><code>0x003F0000</code></td><td>Room lighting shade group index (<code>0..62</code>; <code>63</code> = unshaded)</td></tr>
+<tr><td>Bit 22</td><td><code>0x00400000</code></td><td><code>SHADE_BLEND</code>: interpolate between base and alternate Gouraud tables</td></tr>
+<tr><td>Bit 23</td><td><code>0x00800000</code></td><td><code>SHADE_DIRTY</code>: recompute blended Gouraud quad on next visible draw</td></tr>
+</tbody>
+</table>
+</div>
+<p>Exits (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_dungeon.h#L42"><code>BrqExit</code></a>) pack their cardinal direction into bits 8–9 (<code>BRQ_EXIT_DIRECTION = 0x0300</code>: <code>0x0000</code>, <code>0x0100</code>, <code>0x0200</code>, <code>0x0300</code>), link status into bit 13 (<code>BRQ_EXIT_LINKED = 0x2000</code>), blocked status into bit 12 (<code>0x1000</code>), and a temporary 1-based pairing ID into bits 0–7 until <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/connecting_room.c#L139"><code>brq_pair_exit()</code></a> draws the connecting corridor.</p>
+<h2 id="ownership-and-generation-flow">Ownership and generation flow</h2>
+<p>Stage selection and setup live in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/floor_setup.c"><code>src/BRQ/floor_setup.c</code></a>. Layout reset, room chaining, room stamping, corridor linking, multi-sector routing, junction merging, and fixtures live in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/rooms.c"><code>src/BRQ/world/rooms.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/room_chain.c"><code>src/BRQ/world/room_chain.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/place_room.c"><code>src/BRQ/world/place_room.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/connecting_room.c"><code>src/BRQ/world/connecting_room.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/route.c"><code>src/BRQ/world/route.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/junctions.c"><code>src/BRQ/world/junctions.c</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/fixture_sparks.c"><code>src/BRQ/world/fixture_sparks.c</code></a>.</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 621.6 700" width="621.6" height="700" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 267.8 44 L 267.8 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 267.8 106 L 267.8 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 267.8 182 L 267.8 214" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 267.8 244 L 267.8 276" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 267.8 306 L 267.8 338" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 339.3 361 C 524.8 361 524.8 291 488.8 291" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 267.8 384 C 267.8 406 128 406 128 428" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 242.1 450 C 583.6 450 583.6 291 488.8 291" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 267.8 384 C 267.8 406 392.8 406 392.8 428" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 392.8 472 C 392.8 488 267.8 488 267.8 504" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 267.8 548 L 267.8 580" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 267.8 624 L 267.8 656" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="65.9" y="14" width="403.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="267.8" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="267.8">brq_setup_floor(): roll 0..15 in g_brq_fixtures-&gt;layouts -&gt; room count</tspan></text>
+<rect x="182.3" y="76" width="170.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="267.8" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="267.8">brq_generate_layout(count)</tspan></text>
+<rect x="130.9" y="138" width="273.8" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="267.8" y="156.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="267.8">brq_reset_layout(): fill 64 sectors (0xFF) +</tspan><tspan x="267.8" dy="15">4,096 tiles (0x00FFFFFF), rebase room exits</tspan></text>
+<rect x="45.6" y="214" width="444.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="267.8" y="232.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="267.8">brq_build_room_chain(): place anchor room at (3,3) (tower) or (0,0) (surface)</tspan></text>
+<rect x="46.8" y="276" width="442" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="267.8" y="294.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="267.8">Walk random free exit -&gt; brq_place_connecting_room(dir ^ 0x200, x, z, link)</tspan></text>
+<polygon points="267.8,338 339.3,361 267.8,384 196.3,361" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="267.8" y="364.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="267.8">remaining &gt; 0?</tspan></text>
+<rect x="14" y="428" width="228.1" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="128" y="446.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="128">brq_find_placed_room(): resume from</tspan><tspan x="128" dy="15">any placed room without bit 0x1000</tspan></text>
+<rect x="264.1" y="428" width="257.5" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="392.8" y="446.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="392.8">brq_link_rooms() pass 1: brq_pair_exit() -&gt;</tspan><tspan x="392.8" dy="15">brq_join_vertical() / brq_join_horizontal()</tspan></text>
+<rect x="129" y="504" width="277.6" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="267.8" y="522.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="267.8">brq_link_rooms() pass 2: unlinked exits -&gt;</tspan><tspan x="267.8" dy="15">brq_route_room_exit() (1-2 sectors, 12 offsets)</tspan></text>
+<rect x="127.3" y="580" width="281.1" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="267.8" y="598.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="267.8">brq_route_passage() + brq_join_passage_tile():</tspan><tspan x="267.8" dy="15">merge straight/corner/T/crossroad</tspan></text>
+<rect x="66.6" y="656" width="402.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="267.8" y="674.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="267.8">brq_link_rooms() pass 3: remaining unlinked exits -&gt; brq_seal_exit()</tspan></text>
+<rect x="501.1" y="317.5" width="98.5" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="550.3" y="329.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="550.3">next room placed</tspan></text>
+<rect x="155" y="397.5" width="85.8" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="197.9" y="409.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="197.9">exit exhausted</tspan></text>
+<rect x="282.3" y="397.5" width="96.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="330.3" y="409.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="330.3">done or none left</tspan></text>
+</svg>
+</div>
+</figure>
+<h2 id="room-placement-entries-and-three-pass-linking">Room placement, entries, and three-pass linking</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/floor_setup.c#L6"><code>brq_setup_floor()</code></a> dispatches five stage groups (<code>BRQ_PLAYER-&gt;floor &amp; 0xFF00</code>):</p>
+<ul>
+<li><code>0x000</code> (surface town): generates a 1-room layout (<code>brq_generate_layout(1)</code>), spawns fixed surface items (<code>0xB01</code>, <code>0x101</code>), reserve items, and room markers.</li>
+<li><code>0x100</code> floor 0 (tower entrance) and <code>progress_flags &amp; 0x40000</code> (boss/ending floors): bypass <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/room_chain.c#L8"><code>brq_build_room_chain()</code></a> and stamp room 0 directly at <code>(0, 0)</code> via <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/place_room.c#L22"><code>brq_place_room()</code></a>.</li>
+<li>Standard tower floors (<code>0x100</code> / <code>0xF00</code>) and non-goal <code>0x200</code> floors: roll <code>0..15</code> against the <code>(layout, weight)</code> pairs in <code>g_brq_fixtures-&gt;layouts</code>, run <code>brq_generate_layout(layout)</code>, place the player via <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/actor/core/spawn_rooms.c#L11"><code>brq_try_spawn_rooms()</code></a>, and populate enemies and items.</li>
+<li><code>0x200</code> with <code>progress_flags &amp; 0x80000</code> stamps room 11 directly; <code>0x300</code> stamps room 0 at <code>(0, 0)</code>.</li>
+</ul>
+<p>In <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/rooms.c#L108"><code>brq_reset_layout()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/rooms.c"><code>src/BRQ/world/rooms.c</code></a>), every room&#39;s <code>sectors[]</code> and <code>exits[]</code> are rebased back to relative offsets by subtracting the room&#39;s origin sector (<code>*room-&gt;sectors</code>). <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/room_chain.c#L8"><code>brq_build_room_chain()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/room_chain.c"><code>src/BRQ/world/room_chain.c</code></a>) selects the first room marked with <code>flags &amp; 1</code> (or scans cyclically from a random room skipping <code>flags &amp; 2</code>), places it at <code>(3, 3)</code> on tower floors (bounded to <code>max = 6</code> to leave a border for corridors) or <code>(0, 0)</code> on <code>0x000</code>/<code>0x300</code> (<code>max = 7</code>), and iteratively extends the graph by picking a random unvisited exit on the current room and calling <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/connecting_room.c#L22"><code>brq_place_connecting_room()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/connecting_room.c"><code>src/BRQ/world/connecting_room.c</code></a>) with the opposing exit direction <code>direction ^ 0x200</code>. <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/connecting_room.c#L22"><code>brq_place_connecting_room()</code></a> runs two passes: pass 0 considers only mandatory rooms (<code>(flags &amp; 0x2003) == 1</code>), returning sentinel <code>(BrqRoom *)1</code> if a mandatory room exists but cannot fit at that exit; pass 1 considers any unplaced room without <code>flags &amp; 2</code>.</p>
+<p>When a room fits, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/place_room.c#L22"><code>brq_place_room()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/place_room.c"><code>src/BRQ/world/place_room.c</code></a>) sets <code>BRQ_ROOM_PLACED</code> (<code>0x2000</code>), records the room index across <code>g_brq_sector_rooms</code>, translates its exits, unpacks tile IDs and 2-bit rotations into <code>g_brq_floor_grid</code>, and dispatches each <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_dungeon.h#L58"><code>BrqRoomEntry</code></a> by <code>entry-&gt;id</code>:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th><code>entry-&gt;id</code></th><th>Action in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/place_room.c#L22"><code>brq_place_room()</code></a></th></tr>
+</thead>
+<tbody>
+<tr><td><code>0</code>, <code>1</code></td><td>Applies room tile lighting via <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/render/lighting.c#L56"><code>brq_apply_room_lighting()</code></a> (<code>id == 1</code> sets <code>SHADE_BLEND</code> and initializes active shades; floors <code>0x102</code>/<code>0x104</code> respect <code>player-&gt;flags &amp; 0x400000</code>)</td></tr>
+<tr><td><code>2</code></td><td>Spawns a fixed actor from <code>g_brq_fixtures-&gt;spawns[spawn-&gt;type]</code> at the room-relative position (<code>heading == 255</code> rolls a random cardinal heading)</td></tr>
+<tr><td><code>3</code></td><td>Spawns a room fixture entity from <code>g_brq_fixtures-&gt;fixtures[fixture-&gt;type]</code> (<code>entity-&gt;room_tag = fixture-&gt;type</code>)</td></tr>
+<tr><td><code>4</code></td><td>Rolls <code>0..15</code> across <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/place_room.c#L16"><code>BrqRoomChoice</code></a> drop groups filtered by <code>g_brq_room_choice_flags</code>, placing floor items (<code>key &amp; 0xF00</code>), random non-boss enemies (<code>key == 255</code>, rejecting types <code>16</code> and <code>19</code> over 10 tries), or specific spawns</td></tr>
+<tr><td><code>5</code></td><td>Writes room wall flags via <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/render/lighting.c#L286"><code>brq_apply_room_walls()</code></a> and creates a <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/actor/combat/queued_hits.c#L199"><code>brq_apply_queued_hits</code></a> entity (<code>room_tag = 0xFF00 | room_index</code>) with a 16-byte <code>0xFF</code>-initialized hit queue</td></tr>
+</tbody>
+</table>
+</div>
+<p><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/connecting_room.c#L80"><code>brq_link_rooms()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/connecting_room.c"><code>src/BRQ/world/connecting_room.c</code></a>) then runs three sequential passes over all rooms:</p>
+<ol>
+<li><strong>Chain pairing:</strong> every exit with a non-zero pairing ID (<code>flags &amp; 255</code>) calls <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/connecting_room.c#L139"><code>brq_pair_exit()</code></a>, which finds its partner in another room, draws a vertical (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/connecting_room.c#L179"><code>brq_join_vertical()</code></a>) or horizontal (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/connecting_room.c#L220"><code>brq_join_horizontal()</code></a>) corridor, and clears the low pairing byte on both exits.</li>
+<li><strong>Loop routing:</strong> every placed room&#39;s unlinked exits (<code>!(flags &amp; BRQ_EXIT_LINKED)</code>) call <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/route.c#L12"><code>brq_route_room_exit()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/route.c"><code>src/BRQ/world/route.c</code></a>). It steps 1 or 2 empty sectors ahead (<code>pass = 0..1</code>) and probes up to 12 rotated sector offsets (<code>g_brq_route_offsets[]</code>). On finding an unlinked compatible doorway in a neighboring room, it opens the threshold (<code>path = 13</code>), draws two turning/crossing legs via <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/route.c#L104"><code>brq_route_passage()</code></a>, merges intersections with <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/junctions.c#L7"><code>brq_join_passage_tile()</code></a>, and marks both exits linked. An occupied sector with <code>g_brq_route_offsets[i].flags &amp; 0x1000</code> aborts that 6-entry sweep.</li>
+<li><strong>Sealing:</strong> every remaining unlinked exit on a placed room calls <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/junctions.c#L143"><code>brq_seal_exit()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/junctions.c"><code>src/BRQ/world/junctions.c</code></a>), clearing bits <code>8–13</code> of its grid cell and writing a directional wall mask (<code>0x0100</code>, <code>0x1100</code>, <code>0x2100</code>, or <code>0x3100</code>).</li>
+</ol>
+<h2 id="room-fixtures-and-flare-traps">Room fixtures and flare traps</h2>
+<p>Room fixtures run in the 30-slot <code>g_brq_entities</code> pool (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/fixture_sparks.c"><code>src/BRQ/world/fixture_sparks.c</code></a>). Wall flare traps (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/fixture_sparks.c#L37"><code>brq_update_flare_trap()</code></a>) run only while <code>BRQ_PLAYER-&gt;flags &amp; 0x400000</code> is set, stepping <code>slot-&gt;work.flare.phase</code> through arming (<code>0</code>: wait 40 frames), spark emission and opening (<code>1 -&gt; 5 -&gt; 2 -&gt; 3 -&gt; 4</code>, spreading panels to <code>9.0</code> units), active blast (<code>9</code>: 20 frames, testing <code>g_brq_objects[0..14]</code> within 128 units every 6th frame with <code>slot-&gt;attack = 50</code> and spawning <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/fixture_sparks.c#L247"><code>brq_update_fixture_flare</code></a> particles), and closing (<code>10..14 -&gt; 40 -&gt; 0</code>). Every frame draws four symmetric wall panels offset by <code>spread</code> along the wall axis selected by <code>slot-&gt;flags &amp; 0xC000</code>. Turning fixtures (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/fixture_sparks.c#L559"><code>brq_update_turning_fixture()</code></a> and paired, triple, and quad variants) modulate rotation speed over a 250-frame cycle via <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/fixture_sparks.c#L533"><code>STEP_TURN</code></a>.</p>
+<h2 id="worked-corridor-and-junction-examples">Worked corridor and junction examples</h2>
+<p>Tracing <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/connecting_room.c#L179"><code>brq_join_vertical()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/connecting_room.c"><code>src/BRQ/world/connecting_room.c</code></a>) between two vertically paired exits <code>start = (18, 23)</code> and <code>end = (21, 32)</code>:</p>
+<ol>
+<li>Initial cursor: <code>x = 18</code>, <code>z = 24</code>, <code>length = 32 - 24 - 1 = 7</code>. Cell <code>(18, 24)</code> receives doorway threshold <code>0xFB</code>, then <code>z</code> increments to <code>25</code>.</li>
+<li>For <code>z = 25..30</code> (<code>(z &amp; 7) != 7</code>), each step writes north–south passage tile <code>0xEC</code> along column <code>18</code>, decrementing <code>length</code> from <code>6</code> down to <code>1</code>.</li>
+<li>When <code>z</code> reaches <code>31</code> (<code>(31 &amp; 7) == 7</code>) and <code>offset = 21 - 18 = +3 != 0</code>, the dogleg branch writes corner <code>0xF0</code> at <code>(18, 31)</code>, two east–west tiles <code>0xED</code> at <code>(19, 31)</code> and <code>(20, 31)</code>, and corner <code>0xEF</code> at <code>(21, 31)</code>, then advances <code>z</code> to <code>32</code> and breaks because <code>--length == 0</code>.</li>
+<li>Cell <code>(21, 32)</code> receives the closing threshold <code>0xFC</code>, leaving a continuous 1-tile corridor between both doorways. If <code>start-&gt;x == end-&gt;x</code> (<code>offset == 0</code>), the dogleg branch never triggers and the corridor stays straight.</li>
+</ol>
+<p>Tracing <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/junctions.c#L7"><code>brq_join_passage_tile()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/world/junctions.c"><code>src/BRQ/world/junctions.c</code></a>) when a routed corridor crosses an existing tile at <code>(x, z)</code>:</p>
+<ul>
+<li>An east–west leg (<code>direction = 1</code> or <code>3</code>) entering an empty cell (<code>0xFF</code>) writes <code>0xED</code>.</li>
+<li>Entering an existing corner (<code>0xEE</code> or <code>0xEF</code>) promotes the cell to T-junction <code>0xF9</code>; entering <code>0xF0</code> or <code>0xF1</code> promotes it to <code>0xFA</code>.</li>
+<li>Entering an existing north–south straight (<code>0xEC</code>) or north–south T-junction (<code>0xF7</code>, <code>0xF8</code>) promotes the cell to 4-way crossroad <code>0xF2</code>.</li>
+<li>Boundary case: if an east–west leg enters an already east–west tile (<code>0xED</code>) or an incompatible junction (<code>0xF2</code>, <code>0xF9</code>, <code>0xFA</code>), none of the <code>case</code> arms match and the cell remains unchanged.</li>
+</ul>
+<p>All corridor rules, bit masks, and fixture timings above come from code reading in <code>src/BRQ/world/</code> and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/floor_setup.c"><code>src/BRQ/floor_setup.c</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--audio-and-adx.html">&larr; 6. Spatial audio, SCSP 68000 sound driver, and CRI ADX streaming</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--actors-and-combat.html">8. Actor pools, combat math, status ticks, and script VMs &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

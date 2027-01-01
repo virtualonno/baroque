@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release provenance and compiler archaeology | Baroque Technical Reference</title>
+<meta name="description" content="This repository targets the single retail Sega Saturn release of Baroque (バロック, Sting, Japan): product code T-33901G, version V1.004, mastered 1998-04-10...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/baroque/book/history.html">
+<meta property="og:url" content="https://virtualonno.github.io/baroque/book/history.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Release provenance and compiler archaeology | Baroque Technical Reference">
+<meta property="og:description" content="This repository targets the single retail Sega Saturn release of Baroque (バロック, Sting, Japan): product code T-33901G, version V1.004, mastered 1998-04-10...">
+<meta property="og:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Release provenance and compiler archaeology | Baroque Technical Reference">
+<meta name="twitter:description" content="This repository targets the single retail Sega Saturn release of Baroque (バロック, Sting, Japan): product code T-33901G, version V1.004, mastered 1998-04-10...">
+<meta name="twitter:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Release provenance and compiler archaeology","description":"This repository targets the single retail Sega Saturn release of Baroque (バロック, Sting, Japan): product code T-33901G, version V1.004, mastered 1998-04-10...","url":"https://virtualonno.github.io/baroque/book/history.html","isPartOf":{"@type":"WebSite","name":"Baroque","url":"https://virtualonno.github.io/baroque/"},"image":"https://virtualonno.github.io/baroque/assets/social-preview.png","dateModified":"2027-01-01T06:37:05Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Baroque","item":"https://virtualonno.github.io/baroque/"},{"@type":"ListItem","position":2,"name":"Reference"},{"@type":"ListItem","position":3,"name":"Release provenance and compiler archaeology","item":"https://virtualonno.github.io/baroque/book/history.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 3. Release provenance and compiler archaeology</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 3</p>
+<h1 id="release-provenance-and-compiler-archaeology">Release provenance and compiler archaeology</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;3.&quot;;">
+<p>This repository targets the single retail Sega Saturn release of <strong>Baroque</strong> (<em>バロック</em>, Sting, Japan): product code <code>T-33901G</code>, version <code>V1.004</code>, mastered <code>1998-04-10</code>, published May 1998. No other regional release, pressing, revision, or platform port is targeted or claimed here.</p>
+<h2 id="retail-disc-chronology">Retail disc chronology</h2>
+<p>Five distinct build dates are embedded verbatim across the retail disc&#39;s system area, SH-2 executables, and 68000 sound driver (established by direct inspection of the retail disc image):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Date / timestamp</th><th>Disc file</th><th>Embedded banner</th><th>Component</th></tr>
+</thead>
+<tbody>
+<tr><td><code>1994</code></td><td><code>IP.BIN</code> (<code>+0x0DBB</code>)</td><td><code>COPYRIGHT(C) SEGA ENTERPRISES,LTD. 1994 ALL RIGHTS RESERVED</code></td><td>Sega Saturn license/security bootstrap</td></tr>
+<tr><td><code>1995-10-05</code></td><td><code>CPK.BIN</code> (<code>0x060632B4</code>)</td><td><code>CPK Version 1.20 1995-10-05</code></td><td>Sega Saturn Cinepak 1.20 FMV library</td></tr>
+<tr><td><code>1997-04-11</code></td><td><code>AAA.BIN</code> (<code>0x06018040</code>)</td><td><code>GFS_SBL Version 2.14 1997-04-11</code></td><td>Sega Basic Library Game File System</td></tr>
+<tr><td><code>1997-06-30 14:33</code></td><td><code>SDDRVSA.TSK</code> (<code>+0x1022</code>)</td><td><code>Ver- 2.09 &lt;&lt; SEGASATURN &gt;&gt;Mon Jun 30 1997 14:33</code></td><td>Sega Saturn Motorola 68000 sound driver</td></tr>
+<tr><td><code>1998-04-10 00:19:27</code></td><td><code>IP.BIN</code> / ISO-9660 PVD</td><td><code>19980410</code> / <code>1998041000192700</code></td><td>Disc mastering timestamp (<code>T-33901G</code> <code>V1.004</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>No internal chronology between the four primary SH-2 executables (<code>AAA.BIN</code>, <code>BRIGHT.BIN</code>, <code>CPK.BIN</code>, and <code>BRQ.BIN</code>) is inferred from these timestamps alone; all four binaries ship together on the same <code>1998-04-10</code> master and share <code>AAA.BIN</code>&#39;s exact 943-symbol export table (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/aaa_syms.ld"><code>link/aaa_syms.ld</code></a>).</p>
+<h2 id="toolchain-archaeology-across-the-four-executables">Toolchain archaeology across the four executables</h2>
+<p><code>BRIGHT.BIN</code>, <code>AAA.BIN</code>, and <code>BRQ.BIN</code> link exclusively from Cygnus GNU SH-2 GCC <code>2.7-96Q3</code> objects plus SH-2 assembly. Within those three images, per-library build conventions remain visible in the machine code:</p>
+<ul>
+<li>Sting&#39;s game code, CRI ADX C units, and most SBL modules (<code>GFS</code>, <code>SCL</code>, <code>SPR</code>, <code>DMA</code>, <code>PER</code>, <code>INT</code>) compile with <code>-m2 -O2</code>.</li>
+<li>SBL&#39;s CD-Block driver (<code>src/AAA/sbl/cdc/cdc_*.c</code>), 68000 sound bridge and SCU-DSP wrapper (<code>snd.c</code>, <code>dsp.c</code>), SMPC peripheral sample (<code>per_sample.c</code>), and <code>CPK.BIN</code>&#39;s three display units (<code>movie_display.c</code>, <code>movie_display.commands.c</code>, <code>movie_display.rotation.c</code>) compile unoptimized at <code>-m2 -O0</code>.</li>
+<li>Cygnus newlib and libgcc runtime members (<code>src/*/cygnus/</code>) compile for default SH-1 (<code>-O2</code>, without <code>-m2</code>; <code>-fno-builtin</code> on seven newlib string/memory/system units), matching Cygnus <code>2.7-96Q3</code>&#39;s default <code>LIB/LIBC.A</code> and <code>LIB/LIBGCC.A</code> rather than the <code>LIB/M2/</code> multilibs.</li>
+</ul>
+<p>The main compiler anomaly sits inside <code>CPK.BIN</code>. While Sting&#39;s movie front end, backup-RAM menu, initialized data, and display/DMA tail compile with Cygnus <code>2.7-96Q3</code>, the 25,152-byte <code>CPK Version 1.20 1995-10-05</code> block (<code>0x060631B8–0x060693F8</code>) mixes objects from three distinct SH compilers side by side:</p>
+<ul>
+<li>Cygnus <code>2.7-96Q3</code> compiles the CRI ADX/PCM bridge (<code>cpk_pcm_bridge.c</code>), Cinepak manager (<code>cpk_mng.c</code>), sound and error helpers (<code>cpk_snd.c</code>, <code>cpk_err.c</code>), and 22 pool-aligned Cinepak units (<code>cpk-pools</code> in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/config/baroque/flags.tsv"><code>config/baroque/flags.tsv</code></a>).</li>
+<li>A pre-October-1995 Cygnus SH-2 GCC build accounts for 33 Cinepak units (<code>cpk-95q3-sh</code> in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/config/baroque/flags.tsv"><code>config/baroque/flags.tsv</code></a>), evidenced by 29 occurrences of <code>or r0, r0</code> (<code>0x200B</code>) in branch delay slots across <code>0x06066968–0x0606846C</code> (a delay-slot filler that neither <code>BRIGHT.BIN</code>, <code>AAA.BIN</code>, <code>BRQ.BIN</code>, nor <code>cc1-sh-96q3.exe</code> ever emits), together with frame-pointer retention and earlier reload and widening-multiply patterns. Those 33 units compile from C to matching bytes under the reconstructed 95Q3-compatible <code>cc1-95q3.exe</code> (<code>-m2 -O2 -fno-omit-frame-pointer</code> with zero pool fill; see <a href="building.html">building.md</a> for the exact Cygnus <code>2.6-95Q2</code> and Jim Wilson 1995 patchset provenance).</li>
+<li>Hitachi SHC originally compiled the three 15-bit RGB555 Cinepak decoder callbacks at <code>0x06068ED4</code> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S#L29"><code>_cpk_expand_codebook16</code></a>, 676 B), <code>0x06069178</code> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S#L519"><code>_cpk_draw_intra16</code></a>, 300 B), and <code>0x060692A4</code> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S#L573"><code>_cpk_draw_inter16</code></a>, 340 B), totaling 1,316 bytes with descending <code>r14..r8</code> callee-save prologues and <code>xtrct</code> inner loops alongside the 32-word SCU-DSP copy microcode in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_dsp.S"><code>src/CPK/cpk/cpk_dsp.S</code></a>. Because no matching period Hitachi SHC binary is staged, those three callbacks remain documented SH-2 assembly in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S"><code>src/CPK/cpk/cpk_decode16.S</code></a> (<a href="assembly.html">assembly.md</a>).</li>
+</ul>
+<h2 id="multi-layer-overlay-architecture-on-disc">Multi-layer overlay architecture on disc</h2>
+<p>Beyond the four primary High-WRAM executables (530,836 bytes total on disc, containing 61,156 bytes of initialized <code>.data</code>), retail media inspection establishes two further layers of SH-2 code on the disc:</p>
+<ul>
+<li>All 42 LZSS-compressed stage packs (<code>BF01..BF22S.BIN</code>, <code>TOWN.BIN</code>, <code>TOWN00..07.BIN</code>, <code>LAB.BIN</code>, <code>TRAIN.BIN</code>, <code>TURO.BIN</code>) decompress to <code>0x060B8000</code> (<code>g_brq_fixtures</code>) as secondary SH-2 overlays carrying compiled <code>g_brq_fixtures-&gt;setup</code> routines (42 of 42) and fixture constructor tables (38 of 42) totaling 598,012 bytes of stage code and tail data (<a href="formats.html">formats.md</a>).</li>
+<li>One unreferenced 162-byte file at the final LBA of Track 1 (<code>ENE00.BIN</code>, FID 87, LBA 174586) holds an SH-2 overlay test stub (<code>&quot;Over Lay TEST PROGRAM\n\n&quot;</code>) linked at <code>0x060E0000</code> whose literal pool targets <code>0x06026900</code>, <code>0x06026ABC</code>, <code>0x06026B28</code>, and <code>0x06026B4C</code> (addresses inside <code>AAA.BIN</code>&#39;s <code>.bss</code> on the shipped disc, past its shipped <code>.text</code> end at <code>0x06023900</code>; see <a href="findings.html">findings.md</a>).</li>
+</ul>
+<h2 id="reconstruction-scope-and-verification-milestones">Reconstruction scope and verification milestones</h2>
+<p>Early verification placed individual compiled routines at fixed addresses while filling uncovered intervals from retail images. <code>BRIGHT.BIN</code>, <code>AAA.BIN</code>, <code>BRQ.BIN</code> (closing with the nearest-target search at <code>0x0605F54C</code>), <code>CPK.BIN</code>, and the SCSP-DSP image <code>IN_OUT.EXA</code> have all progressed to whole-object links from source with zero retail gap inputs under the pinned tools documented in <a href="building.html">building.md</a>. Matching SHA-256 digests establish binary identity of all five rebuilt images (including both embedded SCU-DSP programs) under those tools, and four deterministic dual-SH2 Saturn emulator scenarios (<code>605,861,825</code> SH-2 instructions, zero undefined-behavior events; <a href="hardware-and-runtime.html">hardware-and-runtime.md</a>) verify runtime parity across all five rebuilt images. Physical Sega Saturn console runs and execution of all 42 secondary stage overlays remain outside that verification set.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="formats.html">&larr; 2. Disc layout and binary formats</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--boot-and-overlays.html">4. Boot, High-WRAM memory map, and overlay dispatch &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly provenance | Baroque Technical Reference</title>
+<meta name="description" content="Paths are relative to src/. Ranges are half-open hexadecimal VAs in the named image; they include any internal fill.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/baroque/book/assembly.html">
+<meta property="og:url" content="https://virtualonno.github.io/baroque/book/assembly.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Assembly provenance | Baroque Technical Reference">
+<meta property="og:description" content="Paths are relative to src/. Ranges are half-open hexadecimal VAs in the named image; they include any internal fill.">
+<meta property="og:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Assembly provenance | Baroque Technical Reference">
+<meta name="twitter:description" content="Paths are relative to src/. Ranges are half-open hexadecimal VAs in the named image; they include any internal fill.">
+<meta name="twitter:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Assembly provenance","description":"Paths are relative to src/. Ranges are half-open hexadecimal VAs in the named image; they include any internal fill.","url":"https://virtualonno.github.io/baroque/book/assembly.html","isPartOf":{"@type":"WebSite","name":"Baroque","url":"https://virtualonno.github.io/baroque/"},"image":"https://virtualonno.github.io/baroque/assets/social-preview.png","dateModified":"2027-01-01T06:37:05Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Baroque","item":"https://virtualonno.github.io/baroque/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Assembly provenance","item":"https://virtualonno.github.io/baroque/book/assembly.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix D. Assembly provenance</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix D</p>
+<h1 id="assembly-provenance">Assembly provenance</h1>
+</header>
+<section class="chapter-lead">
+<p>Paths are relative to <code>src/</code>. Ranges are half-open hexadecimal VAs in the named
+image; they include any internal fill. Subtract 06004000 for AAA file offsets
+and 06058000 for either overlay. Entry and pool boundaries come from the labels
+in the assembled SH COFF sections, checked against the link order and image.
+A span here is not necessarily a C function. A shared literal pool can cover
+several entry points. In particular, <code>.long</code> in <code>.text</code> is not by itself evidence
+of SH instructions encoded as data.</p>
+<p><strong>Machine</strong> denotes an observable register, hardware or entry contract. <strong>ISA</strong>
+indicates instruction-level evidence for a specialist implementation, not a
+recovered original source file. <strong>Candidate</strong> denotes ordinary logic still in
+assembly; neither an adjacent kernel nor a failed C match proves its origin.
+<strong>Data</strong> includes tables and padding. <strong>Runtime</strong> denotes identified external
+members, not original game code.</p>
+<p>The origin records group contiguous entries when they implement one machine
+contract. The tables below retain the finer distinction between the kernel and
+ordinary operations inside it. In particular:</p>
+<ul>
+<li>Submission saves the registers clobbered by the bucket walker it calls by local BSR. The depth-mask loads in the bounds walk reach across both walkers and submission. Both workers also call the same bounds helper three times.</li>
+<li>The fixed-point division literal lies beyond the two conversion entries and the roots. Distance calls the length kernel directly. The atan2 search is an internal block between hardware division and interpolation.</li>
+<li>The synchronization initializers and trap paths use the same PC-relative lock and queue bases. The scheduler needs r3 to survive its local dequeue call.</li>
+<li>The DSP upload&#39;s MOVA reaches across all three host operations to the program they control. The control literals are shared. Neither these relationships nor the assembly representation establish authorship of the ordinary operations.</li>
+</ul>
+<p>The SH PC-relative pools stay in the same section as their loads. Symbolic
+hardware and work addresses, Q16 arithmetic, and the two trig record formats
+identify their contents. Moving the samples to writable <code>.data</code> would change
+both their placement and the reach of MOVA.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#aaastarts">AAA/start.S</a></li>
+<li><a href="#aaaadx_unpacks">AAA/adx_unpack.S</a></li>
+<li><a href="#aaasblint_dispatchs">AAA/sbl/int_dispatch.S</a></li>
+<li><a href="#aaasblint_set_vectors">AAA/sbl/int_set_vector.S</a></li>
+<li><a href="#aaarender_pipelines">AAA/render_pipeline.S</a></li>
+<li><a href="#aaasblfixeds">AAA/sbl/fixed.S</a></li>
+<li><a href="#aaasbltrigs">AAA/sbl/trig.S</a></li>
+<li><a href="#aaasbltask_syncs">AAA/sbl/task_sync.S</a></li>
+<li><a href="#aaasbltask_switchs">AAA/sbl/task_switch.S</a></li>
+<li><a href="#cpkcpkcpk_dsps">CPK/cpk/cpk_dsp.S</a></li>
+<li><a href="#cpkcpkcpk_decode16s">CPK/cpk/cpk_decode16.S</a></li>
+<li><a href="#resident-addresses">Resident addresses</a></li>
+<li><a href="#c90-comparison-trials">C90 comparison trials</a></li>
+<li><a href="#cygnus-runtime">Cygnus runtime</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;D.&quot;;">
+<h2 id="aaastarts"><code>AAA/start.S</code></h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>VA</th><th>Class</th><th>Evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>06004000–06004010</td><td>Machine</td><td>Loader entry. Loads r15 before jumping to the C entry; the delay slot and following NOPs precede the literals.</td></tr>
+<tr><td>06004010–06004030</td><td>Data</td><td>Entry and stack addresses, fill and section descriptors. Two pointers and four NOPs precede the four data/BSS boundaries at 06004020.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="aaaadx_unpacks"><code>AAA/adx_unpack.S</code></h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>VA</th><th>Class</th><th>Evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>0600D6F4–0600D780</td><td>ISA</td><td>Mono ADX unpacker. Saves both MAC halves; interleaves signed nibble multiplies with shifts and DT block counting. Output advances in r6.</td></tr>
+<tr><td>0600D780–0600D794</td><td>Data</td><td>Mask, end marker and fill. NOPs bracket F000 and 8001.</td></tr>
+<tr><td>0600D794–0600D888</td><td>ISA</td><td>Stereo ADX unpacker. Saves both MAC halves; interleaves signed nibble multiplies with shifts and DT block counting. Alternates r6 and r7 blocks.</td></tr>
+<tr><td>0600D888–0600D8A0</td><td>Data</td><td>Mask, end marker and fill. Six NOPs precede F000 and 8001. A separate RTS at 0600D89C and zero halfword follow; no independent function inferred.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="aaasblint_dispatchs"><code>AAA/sbl/int_dispatch.S</code></h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>VA</th><th>Class</th><th>Evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>0601E2EC–0601E8EC</td><td>Machine</td><td>BIOS vector bank. 256 six-byte stubs each load an immediate, branch to one trampoline and scale the index in the delay slot.</td></tr>
+<tr><td>0601E8EC–0601E910</td><td>Machine</td><td>Shared callback trampoline. Saves MACL, MACH and PR around JSR; RTS returns to the BIOS. Last word points at the handler table.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="aaasblint_set_vectors"><code>AAA/sbl/int_set_vector.S</code></h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>VA</th><th>Class</th><th>Evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>0601E29C–0601E2D8</td><td>Candidate</td><td>SCU callback installer, not an interrupt handler. Ordinary stack frame and call through BIOS slot 06000300 with a stub from the entry table. Zero alignment before the three literals is a layout difference, not evidence of handwritten code.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The evidence favors compiler output, <strong>not</strong> a handwritten trampoline. With
+<code>-m2 -O</code>, the following comparison using <code>saturn/int.h</code>, the handler array and
+<code>int_entries.c</code>&#39;s table types emits the same 23 instruction operations in
+order, including the delay slots and the three literals in the same order:</p>
+<pre class="listing"><code class="language-c">void INT_SetScuVector(volatile Uint32 index, volatile IntHandler handler)
+{
+    Uint32 vector = index;
+    g_scu_handlers[vector] = handler;
+    INT_SET_SCU_VECTOR(vector, (IntHandler)g_scu_entry_table[vector]);
+}
+</code></pre>
+<p>This tests stack-resident arguments, not the original qualifiers. The compiler
+uses r2/r1 instead of r1/r3 for the handler table and callback, and gas inserts
+<code>0009</code> rather than <code>0000</code> before the literals. The assembly transcription is
+still needed; the toolchain attribution is an inference, not an exact C match.</p>
+<h2 id="aaarender_pipelines"><code>AAA/render_pipeline.S</code></h2>
+<p>The 6,176-byte object includes <strong>both</strong> worker entries. Command sorting is not a MAC operation.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>VA</th><th>Class</th><th>Evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>0600551C–060055A6</td><td>Candidate</td><td>Linked command bounds. Two null tests have different exits. The back edge targets the second; the depth choice loads masks from 060058E4–060058F0.</td></tr>
+<tr><td>060055A6–060057AA</td><td>ISA</td><td>Bucket walks at 060055A6 and 06005634. Both use r8–r10 as cursors without the usual callee saves. The latter saves PR for local calls. List logic itself is ordinary.</td></tr>
+<tr><td>060057AA–0600589C</td><td>Candidate</td><td>VDP1 submission. Calls cache, clip, local-coordinate and queue routines via the following shared pool.</td></tr>
+<tr><td>0600589C–0600590C</td><td>Data</td><td>Command pool. Function pointers, bucket and clip addresses, sizes and depth masks; no instruction stream.</td></tr>
+<tr><td>0600590C–06005BC0</td><td>ISA</td><td>Packed lighting, distance, intensity and triangle shading. Entries at 590C, 59A8, 5A1C and 5A8C (low 16 bits); multiply results and private register inputs. Pools at 59FC–5A1C and 5A7C–5A80.</td></tr>
+<tr><td>06005BC0–06005EA4</td><td>Machine</td><td>Coordinate comparison and shading. 06005BC0 reads through r1–r3 and chains ADDC; 06005C1C and 06005E0C share worker state. Pools at 5C0C–5C1C and 5E8C–5EA4.</td></tr>
+<tr><td>06005EA4–06006114</td><td>Machine</td><td>Projection loop, kernel and edge clip. 06005EE4 consumes r9–r14 from its caller, using MAC.L and the divider. Clip starts at 06006008; constants and divider address at 60E4–6114.</td></tr>
+<tr><td>06006114–060061E8</td><td>Machine</td><td>Command builder. Reads four vertex pointers from offsets 40–52 of the persistent r14 frame.</td></tr>
+<tr><td>060061E8–06006224</td><td>Candidate</td><td>Bounds updates. Signed halfword comparisons and stores; local branch target in the builder object.</td></tr>
+<tr><td>06006224–06006384</td><td>Machine</td><td>Command fields. Reads through r12 and r14, uses r8 and r9 for current records. Clip and mode pool at 6354–6384.</td></tr>
+<tr><td>06006384–060066C4</td><td>Machine</td><td>First worker. Reserves 152 bytes in r15, anchors them at r14 and loops back to 0600638A. Pool starts at 06006654.</td></tr>
+<tr><td>060066C4–06006A14</td><td>Machine</td><td>Second worker. Separate persistent frame and back edge to 060066CA. Its pool at 6994–6A08 precedes six NOPs.</td></tr>
+<tr><td>06006A14–06006D3C</td><td>Machine</td><td>Depth and two opposing allocation paths. r14 supplies vertex references. Entries 06006AB8 and 06006BCE adjust cursors by +8 and -8 respectively. Last pool at 6CF4–6D3C.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="aaasblfixeds"><code>AAA/sbl/fixed.S</code></h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>VA</th><th>Class</th><th>Evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>0601545C–06015478</td><td>Candidate</td><td>Scale initializer. Twelve long stores including zero translation. No MAC instructions.</td></tr>
+<tr><td>06015478–0601564C</td><td>ISA</td><td>Three-angle rotation. Uses r5–r7 across local trig calls and extracts the middle 32 product bits with XTRCT. Trig pointers at 1563C–15644.</td></tr>
+<tr><td>0601564C–0601587E</td><td>ISA</td><td>Direction, rotation, point and affine products. Entries 1564C, 1568A, 1573C and 15786 use paired post-increment operands for MAC.L.</td></tr>
+<tr><td>0601587E–060158A4</td><td>Candidate</td><td>Transpose. Loads all six off-diagonal elements before overwriting them, permitting in-place use.</td></tr>
+<tr><td>060158A4–060158FA</td><td>ISA</td><td>Dot and cross products. Dot clears MAC; cross at 158B4 arranges signed pairs on the stack for MAC.L.</td></tr>
+<tr><td>060158FA–06015920</td><td>Candidate</td><td>Point difference. Pushes three differences and calls the length entry with the stack pointer.</td></tr>
+<tr><td>06015920–06015A3C</td><td>Machine</td><td>Length, basis, normalization and reciprocal helpers. Length accumulates squares; normalization at 1598E uses both r0 and r1 after the call. Reciprocal path at 159FA; root pointers at 15A2C–15A3C.</td></tr>
+<tr><td>06015A3C–06015A58</td><td>Machine</td><td>Fixed multiply and divide. DMULS.L and XTRCT for product; at 15A46 the two dividend halves are written to the on-chip division unit.</td></tr>
+<tr><td>06015A58–06015A64</td><td>Candidate</td><td>Integer conversions. Two six-byte shift/extend leaves, second at 15A5E. No divider access.</td></tr>
+<tr><td>06015A64–06015C6C</td><td>ISA</td><td>Square root and reciprocal paths. Entries at 15A64, 15AD4, 15B36 and 15BD0. Repeated signed wide products and XTRCT; Q16 constants and divider pointer at 15C5C–15C6C.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="aaasbltrigs"><code>AAA/sbl/trig.S</code></h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>VA</th><th>Class</th><th>Evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>06015C6C–06015CC8</td><td>Machine</td><td>Sine and cosine quadrant folding. Entries at 15C6C and 15C9A preserve the rotation caller’s live r5–r7 across their internal BSRs. Folding itself is ordinary arithmetic.</td></tr>
+<tr><td>06015CC8–06015CEC</td><td>ISA</td><td>First-quadrant cosine and sine. Cosine falls through into sine at 15CCE; MOVA addresses the local table and MULU supplies the interpolation fraction via MACL.</td></tr>
+<tr><td>06015CEC–06015DFC</td><td>Data</td><td>Three angle constants and 65 sample pairs. At 15CF8 each record contains a 16-bit slope followed by an unsigned base.</td></tr>
+<tr><td>06015DFC–06015E3E</td><td>Machine</td><td>Atan2 entry and ratio. Writes divisor and split dividend through FFFFFF00; reads the hardware quotient.</td></tr>
+<tr><td>06015E3E–06015E6E</td><td>Candidate</td><td>Interval search inside atan2. Bisects 0–64 over eight-byte records, carrying the index in r14. Not a separately called routine.</td></tr>
+<tr><td>06015E6E–06015ECC</td><td>ISA</td><td>Interpolation and quadrant restoration. DMULS.L followed by MACH/MACL extraction and XTRCT; clamps the fraction before applying signs.</td></tr>
+<tr><td>06015ECC–060160EC</td><td>Data</td><td>Six literals and 65 tangent records. At 15EE4 each pair holds a tangent and reciprocal interval width; last pair is 7FFFFFFF and zero.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="aaasbltask_syncs"><code>AAA/sbl/task_sync.S</code></h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>VA</th><th>Class</th><th>Evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>0600EBC4–0600EC7A</td><td>Machine</td><td>Schedule, dispatch and retire. TAS.B lock attempts, timer polling and TRAPA 63. Separate dispatch entry at EC16 and retire at EC42.</td></tr>
+<tr><td>0600EC7A–0600EC92</td><td>Candidate</td><td>Lock initializer. Clears the lock and both queue links; second byte receives zero. PC-relative bases are shared at EF80 and EF84.</td></tr>
+<tr><td>0600EC92–0600ED84</td><td>Machine</td><td>Acquire, bounded try and release. EC92 and ECE0 claim bytes with TAS.B; ED48 hands a dequeued task to the wake routine in r7.</td></tr>
+<tr><td>0600ED84–0600EDA0</td><td>Candidate</td><td>Condition initializer. Clears the lock and both queue links; second byte receives 80 hex. PC-relative bases are shared at EF80 and EF84.</td></tr>
+<tr><td>0600EDA0–0600EEC0</td><td>Machine</td><td>Wait, wake one and wake all. EDA0 sleeps through the trap path; EE40 and EE7C wake via the private r7 convention.</td></tr>
+<tr><td>0600EEC0–0600EEDC</td><td>Candidate</td><td>Semaphore initializer. Clears the lock and both queue links; second byte receives the supplied count. PC-relative bases are shared at EF80 and EF84.</td></tr>
+<tr><td>0600EEDC–0600EF74</td><td>Machine</td><td>Wait and signal. EEDC and EF2C serialize count and queue updates with TAS.B.</td></tr>
+<tr><td>0600EF74–0600EFB0</td><td>Data</td><td>Synchronization pool. Timer and uncached work addresses followed by cross-object task helper pointers.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="aaasbltask_switchs"><code>AAA/sbl/task_switch.S</code></h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>VA</th><th>Class</th><th>Evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>0600F258–0600F29A</td><td>Machine</td><td>Cache reset, timer acknowledgement and peer notification. CCR write and DT delay; F26A polls FTCSR; F278 tests BCR1 to select a notification port.</td></tr>
+<tr><td>0600F29A–0600F378</td><td>Machine</td><td>Current task, setup, ready, block and state update. F29A returns the task in r7. F2B4 builds the saved stack; F2EE, F34E and F358 share task state in r7.</td></tr>
+<tr><td>0600F378–0600F47C</td><td>Machine</td><td>Select runnable task. Master and slave loops at F39C and F40C retain the lock address in r3 over dequeue and return the task in r7.</td></tr>
+<tr><td>0600F47C–0600F498</td><td>Machine</td><td>Push and append. Queue in r4 but node in r7, including the append entry at F488. No intervening C argument setup.</td></tr>
+<tr><td>0600F498–0600F4B8</td><td>Candidate</td><td>Dequeue and fill. Reads next through the uncached alias; returns the old head in r0. Must preserve the scheduler’s live r3.</td></tr>
+<tr><td>0600F4B8–0600F514</td><td>Data</td><td>First pool. CCR, timer, notification, task, lock and queue addresses plus stack constants.</td></tr>
+<tr><td>0600F514–0600F5B4</td><td>Machine</td><td>Slave startup. Replaces SR and stack, enters polling loop. Pool at F584–F5B4 includes dispatch and timer entries.</td></tr>
+<tr><td>0600F5B4–0600F6DC</td><td>Machine</td><td>Master and slave context switches. F5B4 and F648 save and restore GPRs, GBR, MAC halves and PR; return with RTE and reload r7 in the delay slot.</td></tr>
+<tr><td>0600F6DC–0600F73C</td><td>Machine</td><td>Cache purge and pool. Walks 16-byte lines using restored stack state. Notification, mask and task literals start at F714.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="cpkcpkcpk_dsps"><code>CPK/cpk/cpk_dsp.S</code></h2>
+<p>The SH host instructions and SCU program are different ISAs. The host interface is C-expressible; MMIO alone does not establish original authorship.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>VA</th><th>Class</th><th>Evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>060687D0–060687EC</td><td>ISA</td><td>Upload. Readback after clearing control, PC-relative MOVA of program, 32 post-increment loads with DT and writes to the fixed program port.</td></tr>
+<tr><td>060687EC–06068802</td><td>Candidate</td><td>Submit copy. Writes source and destination shifted right by two, then count, then starts execution in the RTS delay slot.</td></tr>
+<tr><td>06068802–06068810</td><td>Candidate</td><td>Local idle wait. Polls execution bit 16. No call inferred from proximity to the submit entry.</td></tr>
+<tr><td>06068810–06068822</td><td>Candidate</td><td>Idle test. Returns one when bit 16 is clear, zero otherwise.</td></tr>
+<tr><td>06068822–06068840</td><td>Data</td><td>14 zero bytes then four 32-bit literals. Control port 25FE0080, load, start and execution masks at 68830–68840.</td></tr>
+<tr><td>06068840–060688C0</td><td>Machine</td><td>32 SCU DSP instructions. Program RAM indices, not SH addresses: initializes RA0 and WA0, loops at word 3, waits for DMA through bank 3 and ends at word 31.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="cpkcpkcpk_decode16s"><code>CPK/cpk/cpk_decode16.S</code></h2>
+<p>Three 15-bit RGB555 Cinepak decoder callbacks exhibiting Hitachi SHC-consistent codegen (descending <code>r14..r8</code> register-save prologues and <code>xtrct</code> pixel loops), retained as documented SH-2 assembly because the build stages Cygnus GNU SH tools rather than a matching period Hitachi SHC binary.</p>
+<p>Across all 26 <code>.S</code> files on disk (22 linked assembly translation units plus 4 included helpers under <code>src/shared/cygnus/</code>), <code>UnitOrigin</code> classification records 14 <code>identified_external_member</code> Cygnus runtime files (10 linked per-program wrappers plus the 4 shared helpers under <code>src/shared/cygnus/</code>), 2 <code>machine_contract</code> hardware/DSP units (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/start.S"><code>src/AAA/start.S</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_dsp.S"><code>src/CPK/cpk/cpk_dsp.S</code></a>), 1 <code>toolchain_generated</code> unit (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S"><code>src/CPK/cpk/cpk_decode16.S</code></a>), and 9 <code>documented_asm</code> SBL/kernel/trap units (<code>adx_unpack.S</code>, <code>render_pipeline.S</code>, <code>fixed.S</code>, <code>trig.S</code>, <code>int_dispatch.S</code>, <code>int_set_vector.S</code>, <code>task_sync.S</code>, <code>task_switch.S</code>, and <code>trap.S</code>, which is the 11th linked Cygnus runtime wrapper).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>VA</th><th>Class</th><th>Evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>06068ED4–06069178</td><td>Candidate</td><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S#L29"><code>_cpk_expand_codebook16</code></a> (676 B). Expands 15-bit YUV Cinepak codebook entries into RGB555 lookup quads using Hitachi SHC callee-save ordering and <code>xtrct</code> packing.</td></tr>
+<tr><td>06069178–060692A4</td><td>Candidate</td><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S#L519"><code>_cpk_draw_intra16</code></a> (300 B). Draws 15-bit RGB555 intraframe strips from expanded codebook entries.</td></tr>
+<tr><td>060692A4–060693F8</td><td>Candidate</td><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S#L573"><code>_cpk_draw_inter16</code></a> (340 B). Draws 15-bit RGB555 interframe strips with skip-mask bit tests.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="resident-addresses">Resident addresses</h2>
+<p>The former <code>AAA/resident.S</code> provided 258 absolute <code>.equ</code> definitions and no
+instructions or storage. These bindings now live in the resident linker script
+with the other absolute symbols; there is no corresponding file extent.</p>
+<h2 id="c90-comparison-trials">C90 comparison trials</h2>
+<p>These are observations with Cygnus 2.7-96Q3, <strong>not</strong> proof that C is impossible.
+With <code>-m2 -O2</code> the twelve explicit scale stores take 34 bytes plus alignment,
+including a frame save. Adding <code>-fomit-frame-pointer</code> yields 28 bytes but writes
+X before loading zero into r1; the image sets r0 to zero first. The same frameless
+trial gave these results (sizes include local pools and alignment to the next entry):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Direct C expression</th><th>Result compared with the image</th></tr>
+</thead>
+<tbody>
+<tr><td>Walk <code>next</code> while non-null, update six bounds, switch on depth mask</td><td>196 bytes vs 138; hoisted field addresses and a saved r8 instead of two entry tests.</td></tr>
+<tr><td>Load six off-diagonal elements before transpose stores</td><td>40-byte slot vs 38; the original starts on a halfword boundary.</td></tr>
+<tr><td>Slope times low half of angle plus base</td><td>40 bytes including table pointer; MUL.L and an external address instead of MULU and MOVA.</td></tr>
+<tr><td>Clear two volatile bytes and both queue links</td><td>52 bytes including local literals vs 24 with shared bases.</td></tr>
+<tr><td>Remove queue head via uncached <code>next</code></td><td>32 bytes including its own literal; TST and a delayed branch instead of CMP/EQ and the shared pool.</td></tr>
+<tr><td>Upload, submit, poll and test via volatile DSP ports</td><td>48, 44, 32 and 20 bytes vs 28, 22, 14 and 18 before the common pool. Idle test used SWAP.W and XOR rather than a masked branch.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A separate six-byte integer-to-fixed leaf can emit the right instructions,
+but it starts at 06015A5E. Splitting there would break longword input alignment
+and separate the preceding divide from its forward literal. No object slicing,
+register pins or inline opcode substitutes were used to force these trials.</p>
+<h2 id="cygnus-runtime">Cygnus runtime</h2>
+<p>Compared the assembled <code>.text</code> bytes against the default (not M2) Cygnus
+2.7-96Q3 archives before relocation. Sizes below exclude any following zero fill.
+The trap member has a relocation for errno at offset 16. For the SH-1 selectors,
+<code>shared/cygnus/lib1funcs.S</code> supplies the conditional bodies, not another placed
+copy. <code>shared/cygnus/ashiftlt.S</code>, <code>shared/cygnus/ashiftrt.S</code> and
+<code>shared/cygnus/mulsi3.S</code> select the respective <code>L_</code> blocks. The AAA right-shift
+wrapper restricts exported fall-through labels. The other AAA arithmetic selectors
+include the body file directly.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Wrapper or source</th><th>Start VA</th><th>Archive member</th><th class="align-right">Bytes</th><th class="align-right">Explicit zero fill in wrapper</th></tr>
+</thead>
+<tbody>
+<tr><td><code>AAA/cygnus/ashiftrt.S</code></td><td>06022D8C</td><td><code>LIBGCC.A:_ashiftrt.o</code></td><td class="align-right">82</td><td class="align-right">2</td></tr>
+<tr><td><code>AAA/cygnus/sdivsi3.S</code></td><td>06022DE0</td><td><code>LIBGCC.A:_sdivsi3.o</code></td><td class="align-right">158</td><td class="align-right">2</td></tr>
+<tr><td><code>AAA/cygnus/ashiftrt_n.S</code></td><td>06022E80</td><td><code>LIBGCC.A:_ashiftrt_n.o</code></td><td class="align-right">130</td><td class="align-right">2</td></tr>
+<tr><td><code>AAA/cygnus/lshiftrt.S</code></td><td>06022F04</td><td><code>LIBGCC.A:_lshiftrt.o</code></td><td class="align-right">144</td><td class="align-right">0</td></tr>
+<tr><td><code>AAA/cygnus/udivsi3.S</code></td><td>06022F94</td><td><code>LIBGCC.A:_udivsi3.o</code></td><td class="align-right">138</td><td class="align-right">2</td></tr>
+<tr><td><code>AAA/cygnus/memcpy.S</code></td><td>06023020</td><td><code>LIBC.A:memcpy.o</code></td><td class="align-right">154</td><td class="align-right">2</td></tr>
+<tr><td><code>AAA/cygnus/memset.S</code></td><td>060230BC</td><td><code>LIBC.A:memset.o</code></td><td class="align-right">84</td><td class="align-right">0</td></tr>
+<tr><td><code>AAA/cygnus/trap.S</code></td><td>06023790</td><td><code>LIBC.A:trap.o</code></td><td class="align-right">20</td><td class="align-right">0</td></tr>
+<tr><td><code>AAA/cygnus/ashiftlt.S</code></td><td>0602386C</td><td><code>LIBGCC.A:_ashiftlt.o</code></td><td class="align-right">144</td><td class="align-right">0</td></tr>
+<tr><td><code>BRQ/cygnus/mulsi3.S</code></td><td>0608B830</td><td><code>LIBGCC.A:_mulsi3.o</code></td><td class="align-right">34</td><td class="align-right">2</td></tr>
+<tr><td><code>CPK/cygnus/mulsi3.S</code></td><td>06074D30</td><td><code>LIBGCC.A:_mulsi3.o</code></td><td class="align-right">34</td><td class="align-right">0</td></tr>
+</tbody>
+</table>
+</div>
+<p>After line-ending normalization the <code>memset</code> and <code>trap</code> sources match the
+Cygnus <code>GCCSH/SRC/MACHINE/MEMSET.S</code> and <code>GCCSH/SRC/SYS/TRAP.S</code> files. <code>memcpy</code>
+retains all 152 lines of <code>MACHINE/MEMCPY.S</code> and appends a blank line and a zero
+halfword. This is source provenance, not a grant of distribution rights.</p>
+<p>The FSF notice in <a href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/lib1funcs.S">lib1funcs.S</a> states GPL
+version 2 or later and gives additional permissions concerning compiled code
+and linking. Do not treat these as permission to strip notices or relicense
+source. See also the notice in <a href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/fp_bit.c">fp_bit.c</a>,
+included by both the BRQ and CPK wrappers. Material authored in this repository
+is licensed separately under <a href="https://github.com/virtualonno/baroque/blob/master/LICENSE-VPL">LICENSE-VPL</a> and
+<a href="https://github.com/virtualonno/baroque/blob/master/LICENSE-SSL">LICENSE-SSL</a> (see <a href="../index.html">README.md</a>).</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="names.html">&larr; C. Naming conventions and symbol provenance</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="kept-constructs.html">E. Kept constructs and non-C units &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

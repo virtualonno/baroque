@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retail town-overlay verification | Baroque Technical Reference</title>
+<meta name="description" content="This page records the native saturn.overlay_verification.v1 run for Baroque&#39;s nine retail town packs.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/baroque/book/town-overlay-verification.html">
+<meta property="og:url" content="https://virtualonno.github.io/baroque/book/town-overlay-verification.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Retail town-overlay verification | Baroque Technical Reference">
+<meta property="og:description" content="This page records the native saturn.overlay_verification.v1 run for Baroque&#39;s nine retail town packs.">
+<meta property="og:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Retail town-overlay verification | Baroque Technical Reference">
+<meta name="twitter:description" content="This page records the native saturn.overlay_verification.v1 run for Baroque&#39;s nine retail town packs.">
+<meta name="twitter:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Retail town-overlay verification","description":"This page records the native saturn.overlay_verification.v1 run for Baroque's nine retail town packs.","url":"https://virtualonno.github.io/baroque/book/town-overlay-verification.html","isPartOf":{"@type":"WebSite","name":"Baroque","url":"https://virtualonno.github.io/baroque/"},"image":"https://virtualonno.github.io/baroque/assets/social-preview.png","dateModified":"2027-01-01T06:37:05Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Baroque","item":"https://virtualonno.github.io/baroque/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Retail town-overlay verification","item":"https://virtualonno.github.io/baroque/book/town-overlay-verification.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix G. Retail town-overlay verification</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix G</p>
+<h1 id="retail-town-overlay-verification">Retail town-overlay verification</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;G.&quot;;">
+<p>This page records the native <code>saturn.overlay_verification.v1</code> run for
+Baroque&#39;s nine retail town packs. The verifier loaded <code>AAA.BIN</code> at <code>0x06004000</code>,
+<code>BRQ.BIN</code> at <code>0x06058000</code>, expanded each Sting stream at <code>0x060B8000</code>, and ran
+10,000 SH-2 instructions from the fixture setup pointer. The exact machine report is committed as <a href="https://github.com/virtualonno/baroque/blob/master/docs/town-overlay-verification.json">town-overlay-verification.json</a>.</p>
+<p>The pass invariants were <code>ub_count == 0</code>, <code>stopped == false</code>, and
+<code>final_pc == 0x0602306a</code> for every row.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>File</th><th class="align-right">Compressed bytes</th><th class="align-right">Expanded bytes</th><th>Setup pointer</th><th>Verdict</th></tr>
+</thead>
+<tbody>
+<tr><td><code>TOWN.BIN</code></td><td class="align-right">59,336</td><td class="align-right">153,424</td><td><code>0x060DA910</code></td><td>pass</td></tr>
+<tr><td><code>TOWN00.BIN</code></td><td class="align-right">57,520</td><td class="align-right">147,324</td><td><code>0x060D9090</code></td><td>pass</td></tr>
+<tr><td><code>TOWN01.BIN</code></td><td class="align-right">54,946</td><td class="align-right">140,308</td><td><code>0x060D7A20</code></td><td>pass</td></tr>
+<tr><td><code>TOWN02.BIN</code></td><td class="align-right">53,852</td><td class="align-right">137,324</td><td><code>0x060D6F10</code></td><td>pass</td></tr>
+<tr><td><code>TOWN03.BIN</code></td><td class="align-right">54,470</td><td class="align-right">137,712</td><td><code>0x060D6D40</code></td><td>pass</td></tr>
+<tr><td><code>TOWN04.BIN</code></td><td class="align-right">53,368</td><td class="align-right">134,728</td><td><code>0x060D6230</code></td><td>pass</td></tr>
+<tr><td><code>TOWN05.BIN</code></td><td class="align-right">57,050</td><td class="align-right">144,744</td><td><code>0x060D83C0</code></td><td>pass</td></tr>
+<tr><td><code>TOWN06.BIN</code></td><td class="align-right">56,424</td><td class="align-right">144,340</td><td><code>0x060D8580</code></td><td>pass</td></tr>
+<tr><td><code>TOWN07.BIN</code></td><td class="align-right">55,938</td><td class="align-right">141,760</td><td><code>0x060D78B0</code></td><td>pass</td></tr>
+</tbody>
+</table>
+</div>
+<p>Observed aggregate result was nine passes, zero undefined-behavior events,
+<code>stopped=false</code>, and final PC <code>0x0602306a</code> in every run.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="stage-overlays.html">&larr; F. Disc stages, overlays, and runtime assets</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="hardware-and-runtime.html">H. Saturn hardware and runtime contracts &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

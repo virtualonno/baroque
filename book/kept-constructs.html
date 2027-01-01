@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kept constructs and non-C units | Baroque Technical Reference</title>
+<meta name="description" content="Baroque keeps a narrow set of assembly, data-program, and compiler-shaped C constructs because the Saturn ABI or the retail object layout requires them.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/baroque/book/kept-constructs.html">
+<meta property="og:url" content="https://virtualonno.github.io/baroque/book/kept-constructs.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kept constructs and non-C units | Baroque Technical Reference">
+<meta property="og:description" content="Baroque keeps a narrow set of assembly, data-program, and compiler-shaped C constructs because the Saturn ABI or the retail object layout requires them.">
+<meta property="og:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kept constructs and non-C units | Baroque Technical Reference">
+<meta name="twitter:description" content="Baroque keeps a narrow set of assembly, data-program, and compiler-shaped C constructs because the Saturn ABI or the retail object layout requires them.">
+<meta name="twitter:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Kept constructs and non-C units","description":"Baroque keeps a narrow set of assembly, data-program, and compiler-shaped C constructs because the Saturn ABI or the retail object layout requires them.","url":"https://virtualonno.github.io/baroque/book/kept-constructs.html","isPartOf":{"@type":"WebSite","name":"Baroque","url":"https://virtualonno.github.io/baroque/"},"image":"https://virtualonno.github.io/baroque/assets/social-preview.png","dateModified":"2027-01-01T06:37:05Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Baroque","item":"https://virtualonno.github.io/baroque/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Kept constructs and non-C units","item":"https://virtualonno.github.io/baroque/book/kept-constructs.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix E. Kept constructs and non-C units</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix E</p>
+<h1 id="kept-constructs-and-non-c-units">Kept constructs and non-C units</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;E.&quot;;">
+<p>Baroque keeps a narrow set of assembly, data-program, and compiler-shaped C constructs because the Saturn ABI or the retail object layout requires them. A retained construct is not proof that the original source used the same spelling; it is a record of the smallest source boundary that preserves the matched bytes and hardware contract.</p>
+<h2 id="assembly-unit-ledger">Assembly-unit ledger</h2>
+<p>The tree holds 26 <code>.S</code> files on disk: 22 linked assembly translation units (11 game/SBL/middleware units plus 11 per-program Cygnus runtime wrappers recorded in the assembly-unit manifest) and 4 shared Cygnus helper files under <code>src/shared/cygnus/</code> included by those wrappers. The assembly-unit manifest is the authoritative span manifest for the 22 linked units; <code>docs/assembly.md</code> supplies the per-span provenance and classification.</p>
+<h3 id="resident-startup-sbl-and-game-kernels">Resident startup, SBL, and game kernels</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Contract</th><th>Why it remains</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/start.S"><code>src/AAA/start.S</code></a></td><td>Resident entry, stack setup, section descriptors, branch to <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c#L17"><code>aaa_entry</code></a></td><td>Establishes <code>r15 = 0x060FC000</code>, preserves the boot descriptor layout, and matches the entry bytes before C begins.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/adx_unpack.S"><code>src/AAA/adx_unpack.S</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/adx_unpack.S#L68"><code>_adx_unpack_mono</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/adx_unpack.S#L86"><code>_adx_unpack_stereo</code></a></td><td>Uses <code>muls</code>, <code>MACH</code>/<code>MACL</code>, nibble extraction, and the ADX prefix-block return convention; C has no faithful scheduling contract for this kernel.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/render_pipeline.S"><code>src/AAA/render_pipeline.S</code></a></td><td>Master/Slave render workers and command-list merge</td><td>Cross-CPU worker entry, cache/task handoff, delay-slot scheduling, and opposite-end Gouraud allocation are one machine contract.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/sys/fixed.S"><code>src/AAA/sbl/sys/fixed.S</code></a></td><td>Fixed-point MAC, XTRCT, rotation, divide, square-root, normalization</td><td>Requires SH-2 <code>mac.l</code>, <code>sts</code>/<code>lds</code>, <code>xtrct</code>, and the exact fixed-point register schedule.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/sys/trig.S"><code>src/AAA/sbl/sys/trig.S</code></a></td><td>Sine/cosine table and interpolation stubs</td><td>Preserves SH-2 arithmetic and table-pool placement used by the SBL math ABI.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/int/int_dispatch.S"><code>src/AAA/sbl/int/int_dispatch.S</code></a></td><td>BIOS interrupt six-byte stubs and shared trampoline</td><td>BIOS enters the stubs with a vector-index convention; direct C callback pointers would change the protocol.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/int/int_set_vector.S"><code>src/AAA/sbl/int/int_set_vector.S</code></a></td><td>BIOS vector installation</td><td>Uses the BIOS vector call and the retail zero halfword at the object boundary; a C trial emits a different alignment fill.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/sys/task_switch.S"><code>src/AAA/sbl/sys/task_switch.S</code></a></td><td>Task context switch</td><td>Saves/restores the exact SH-2 context, including the private <code>r7</code> return convention and <code>pr</code>.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/sys/task_sync.S"><code>src/AAA/sbl/sys/task_sync.S</code></a></td><td>Task synchronization tail</td><td>Preserves the SBL task ABI and the condition/semaphore return path across delay slots.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/ashiftlt.S"><code>src/AAA/cygnus/ashiftlt.S</code></a></td><td>Cygnus arithmetic runtime</td><td>Runtime ABI and hand-scheduled shift loop; source is the period runtime implementation, not game logic.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/ashiftrt.S"><code>src/AAA/cygnus/ashiftrt.S</code></a></td><td>Cygnus arithmetic runtime</td><td>Same runtime boundary; exact entry spelling and register clobbers are externally consumed.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/ashiftrt_n.S"><code>src/AAA/cygnus/ashiftrt_n.S</code></a></td><td>Cygnus arithmetic runtime</td><td>Same runtime boundary with the non-counted shift variant.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/lshiftrt.S"><code>src/AAA/cygnus/lshiftrt.S</code></a></td><td>Cygnus arithmetic runtime</td><td>Logical right shift helper with the runtime&#39;s SH-1-compatible ABI.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/memcpy.S"><code>src/AAA/cygnus/memcpy.S</code></a></td><td>Cygnus <code>memcpy</code></td><td>Period runtime implementation and alignment behavior are linked as an object, not replaced by a host library.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/memset.S"><code>src/AAA/cygnus/memset.S</code></a></td><td>Cygnus <code>memset</code></td><td>Same runtime provenance and exact store schedule.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/sdivsi3.S"><code>src/AAA/cygnus/sdivsi3.S</code></a></td><td>Signed division helper</td><td>Handles the runtime division ABI and edge cases that ordinary C would delegate to a different helper.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/udivsi3.S"><code>src/AAA/cygnus/udivsi3.S</code></a></td><td>Unsigned division helper</td><td>Same runtime boundary for unsigned division.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/trap.S"><code>src/AAA/cygnus/trap.S</code></a></td><td>Trap entry/helper</td><td><code>trapa</code> is an SH-2 privileged instruction boundary and cannot be expressed as portable C.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="brq-and-cpk-units">BRQ and CPK units</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Contract</th><th>Why it remains</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/cygnus/mulsi3.S"><code>src/BRQ/cygnus/mulsi3.S</code></a></td><td>Cygnus multiply helper</td><td>Runtime ABI and exact multiply sequence are linked as source-owned assembly.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_dsp.S"><code>src/CPK/cpk/cpk_dsp.S</code></a></td><td>SH-2 host wrappers plus SCU-DSP program</td><td>The wrappers touch DSP FIFO/control registers; the <code>.Lprogram</code> words are a second ISA and must not be interpreted as SH-2 C.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S"><code>src/CPK/cpk/cpk_decode16.S</code></a></td><td>Three 15-bit Cinepak callbacks</td><td>The retail prologues and <code>xtrct</code> loops identify an older Hitachi SHC output, but the authentic historical compiler is unavailable; retaining assembly is more honest than a non-proven C rewrite.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cygnus/mulsi3.S"><code>src/CPK/cygnus/mulsi3.S</code></a></td><td>Cygnus multiply helper</td><td>Runtime ABI and exact output are retained.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="shared-runtime-unit">Shared runtime unit</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Contract</th><th>Why it remains</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/ashiftlt.S"><code>src/shared/cygnus/ashiftlt.S</code></a></td><td>Shared Cygnus shift helper</td><td>Period runtime member shared by more than one image.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/ashiftrt.S"><code>src/shared/cygnus/ashiftrt.S</code></a></td><td>Shared Cygnus shift helper</td><td>Period runtime member shared by more than one image.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/lib1funcs.S"><code>src/shared/cygnus/lib1funcs.S</code></a></td><td>Shared Cygnus low-level runtime family</td><td>Contains the compiler&#39;s SH helper bodies and exact symbol spellings; it is not a game-code placeholder.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/mulsi3.S"><code>src/shared/cygnus/mulsi3.S</code></a></td><td>Shared Cygnus multiply helper</td><td>Period runtime member shared by more than one image.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Across <code>src/</code>, 26 <code>.S</code> files exist on disk: 22 linked assembly translation units recorded in the assembly-unit manifest (11 game/SBL/middleware units and 11 per-program Cygnus runtime wrappers, paired with 474 linked C units for 496 linked units total, alongside 13 included C helpers under <code>src/shared/</code> for 487 <code>.c</code> files on disk) plus the 4 shared Cygnus helper files in <code>src/shared/cygnus/</code> included by the per-program wrappers. A source move of C units under <code>src/AAA/</code> or <code>src/BRQ/</code> does not change this assembly contract; update the assembly-unit manifest only when an assembly source or span actually moves.</p>
+<h2 id="data-programs-and-include-fragments">Data programs and include fragments</h2>
+<p>These are retained program/data units rather than SH-2 instruction sources. They are listed here because their bytes participate in the matching image and because treating them as arbitrary hex obscures the hardware ISA.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit family</th><th>Payload</th><th>Contract</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/codec/adx_data.inc"><code>src/AAA/codec/adx_data.inc</code></a></td><td><code>g_adx_dsp_program[256]</code> and SCSP filter template</td><td>Macro-encoded SCU-DSP words and six 64-bit SCSP <code>MPRO</code> templates; word order, zero tail, and patch slots are fixed.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_dsp.S"><code>src/CPK/cpk/cpk_dsp.S</code></a></td><td>32 SCU-DSP words</td><td>Program RAM for the Cinepak DMA path; its macro dialect is distinct from the ADX program and is not SH-2 code.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/SCSP/in_out.c"><code>src/SCSP/in_out.c</code></a></td><td><code>IN_OUT.EXA</code> (1,344 B at <code>0x25A0B000</code>)</td><td>Semantic C macro encoding of the 64-byte header, 64 <code>COEF</code> halfwords, 32 zero <code>MADRS</code> halfwords, and 128 64-bit SCSP <code>MPRO</code> steps (4 pass-through + 6x 6-step CRI ADX de-emphasis filters); links byte-exact via <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/in_out.ld"><code>link/in_out.ld</code></a> and passes <code>+0x100</code> shift-check.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/audio_banks.inc"><code>src/AAA/audio_banks.inc</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/audio_scenes.inc"><code>src/AAA/audio_scenes.inc</code></a></td><td>Sound-bank and ambient tables</td><td><code>.data</code> tables consumed by the resident audio state machine; no code generator may reorder their records.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/scl/video_data.inc"><code>src/AAA/sbl/scl/video_data.inc</code></a></td><td>Resident video/VDP data</td><td>Fixed table order and alignment are consumed by SBL upload routines.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sys/impure.inc"><code>src/AAA/sys/impure.inc</code></a></td><td>Cygnus reentrancy storage</td><td>Exact newlib storage layout used by the resident runtime.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRIGHT/bright_models.inc"><code>src/BRIGHT/bright_models.inc</code></a></td><td>Brightness calibration models</td><td>Initialized model data for the <code>BRIGHT</code> overlay; it is linked with its owner translation unit.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/pcm_data.inc"><code>src/CPK/cpk/pcm_data.inc</code></a></td><td>Cinepak PCM tables</td><td>Decoder table layout and byte order are part of the CPK object.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/movie/display_data.inc"><code>src/CPK/movie/display_data.inc</code></a>, <code>menu_art.inc</code>, <code>menu_data.inc</code>, <code>movie_data.inc</code>, <code>record_art.inc</code>, <code>video_data.inc</code></td><td>UI, movie, and backup-RAM tables</td><td>Structured initialized data used by the CPK movie front end; these are not opaque executable gaps.</td></tr>
+<tr><td>BRQ data-bearing include units under <code>src/BRQ/</code></td><td>Actor, effect, floor, HUD, inventory, item, movie, room, save, and sprite tables</td><td>The directory-neutral source layout is intentional: the current source reorganization may subdivide these units, while the owning C records and assembly-unit manifest preserve the evidence.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The BRQ family includes the retained actor-model, actor-type, effect-model, effect-motion, floor-load, HUD-tile, inventory-action/art/script/VM, item-catalog/effect/handler/message/model, movie-script/tile, room-geometry, save-slot, and sprite-pack records. Their meaning is documented by the typed consumers in <code>src/BRQ/</code>, especially <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_render.h#L87"><code>BrqFixtureSet</code></a> consumers, rather than by a guessed binary blob name.</p>
+<h3 id="external-disc-payloads">External disc payloads</h3>
+<p><code>SDDRVSA.TSK</code> (25,860 B) is Sega&#39;s generic Motorola 68000 <code>Ver- 2.09</code> sound driver. Its reachable paths have a trace-backed source-level reconstruction in <a href="sddrvsa-m68k.html"><code>sddrvsa_m68k.md</code></a>, and the native assembler links it with semantic declarations in <a href="https://github.com/virtualonno/baroque/blob/master/docs/sddrvsa_data.asm"><code>sddrvsa_data.asm</code></a> to the exact retail SHA-256 without a retail input. The authenticated retail payload remains an independent execution oracle. (<code>IN_OUT.EXA</code> is reconstructed as structured SCSP-DSP C macro data in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/SCSP/in_out.c"><code>src/SCSP/in_out.c</code></a> above.)</p>
+<h2 id="c-and-compiler-shaped-constructs">C and compiler-shaped constructs</h2>
+<h3 id="alignment-and-pool-controls">Alignment and pool controls</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Construct</th><th>Sites or family</th><th>Technical reason</th></tr>
+</thead>
+<tbody>
+<tr><td><code>__asm__(&quot;.balignw 4, 0&quot;)</code></td><td>13 file-scope units in <code>src/AAA/</code> (<code>adx_command.c</code>, <code>audio.c</code>, <code>cygnus/memcmp.c</code>, <code>sbl/cdc/{cdc_drive,cdc_host,cdc_status}.c</code>, <code>sbl/dma/{dma,dma_copy,dma_halfword}.c</code>, <code>sbl/gfs/{gfs_buffer,gfs_reader}.c</code>, <code>sbl/per/{per_frame,per_sample}.c</code>)</td><td>GNU SH gas normally fills the halfword with <code>0x0009</code>; the retail COFF object uses <code>0x0000</code>.</td></tr>
+<tr><td>File-scope <code>.align 2</code></td><td>The resident GFS volume unit</td><td>Preserves the leading <code>.text</code> alignment before the first exported routine.</td></tr>
+<tr><td><code>__asm__</code> name alias for <code>memcpy</code></td><td>Resident DMA copy unit</td><td>Calls the Cygnus <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/memcpy.S#L21"><code>_memcpy</code></a> symbol without allowing the compiler to replace the call with a different builtin expansion.</td></tr>
+<tr><td><code>zero_pool_fill</code></td><td>CPK pool recipes</td><td>Switch tables and literal pools use zero halfwords in the older CPK objects.</td></tr>
+<tr><td>Include-fragment ownership</td><td>Every <code>.inc</code> table above</td><td>Only the owning C translation unit includes each table; compiling an include directly would duplicate or reorder <code>.data</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="control-flow-and-register-allocation-fences">Control-flow and register-allocation fences</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Construct</th><th>Site/family</th><th>Why it is deliberate</th></tr>
+</thead>
+<tbody>
+<tr><td>Bare <code>do { ... } while (0)</code> scopes</td><td>None (0 bare non-macro scopes remain; only standard statement-safety macros use <code>do { ... } while (0)</code>)</td><td>Earlier compiler-shaped bare scopes were simplified to ordinary C without changing emitted SH-2 bytes.</td></tr>
+<tr><td>Four single-field struct locals</td><td>Resident audio angle code, BRQ motion/render code</td><td>Forces the recorded scalar load/store boundary and prevents an otherwise byte-changing register lifetime.</td></tr>
+<tr><td>C callback tables with explicit <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/saturn/types.h#L13"><code>Uint32</code></a> address fields</td><td>Shared work and overlay headers</td><td>Saturn callback tables store 32-bit addresses; widening them on a host changes the representation and is not a sound portability “fix.”</td></tr>
+<tr><td>Deliberate fall-through in SBL state machines</td><td>CD-Block, GFS, SCL, and task units</td><td>The next state and its side effects are part of the matched control flow; adding a modern defensive <code>break</code> changes behavior.</td></tr>
+<tr><td>Packed hardware/data records</td><td><code>include/saturn/</code> and <code>include/baroque/</code> ABI headers</td><td>Field order and width match MMIO and disc records. Replacing them with host-native structs is prohibited unless a byte trial proves the same accesses.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="hardware-and-volatile-boundaries">Hardware and volatile boundaries</h3>
+<ul>
+<li>SH-2 special registers use the wrappers in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/saturn/sh2.h"><code>include/saturn/sh2.h</code></a>: <code>sts</code>/<code>lds</code> for <code>MACH</code> and <code>MACL</code>, <code>stc</code>/<code>ldc</code> for control registers, and <code>trapa</code> only at the BIOS/runtime boundary.</li>
+<li>MMIO and interrupt-visible state is volatile where the compiler must issue each access. Volatile alone does not make cached High-WRAM coherent: cross-CPU flags use the uncached <code>0x26000000</code> mirror as documented in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/saturn/hw.h"><code>include/saturn/hw.h</code></a> and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/sys.h"><code>include/baroque/sys.h</code></a>.</li>
+<li>SCU DMA descriptors, VDP1 command words, VDP2 shadow registers, SMPC mailboxes, and SCSP command slots are written in their hardware-defined order. A portable aggregate assignment is not substituted for those sequences.</li>
+<li>The SCU-DSP and SCSP-DSP instruction words remain data/program payloads. They are not represented by SH-2 inline assembly, and their macro encodings must state destination, condition, DMA bank, and step fields.</li>
+</ul>
+<h2 id="rejected-substitutions">Rejected substitutions</h2>
+<p>The following tempting substitutions are explicitly rejected:</p>
+<ol>
+<li>Replacing <code>int_set_vector.S</code> with ordinary C: the BIOS call and zero alignment halfword do not match the trial object.</li>
+<li>Replacing <code>fixed.S</code> with mathematically equivalent C: <code>mac.l</code>, <code>xtrct</code>, divider, square-root, and normalization schedules differ even when numeric results agree.</li>
+<li>Replacing <code>render_pipeline.S</code> with a C linked-list walk: the dual-worker/cache protocol and object-level pool placement differ.</li>
+<li>Replacing <code>cpk_decode16.S</code> with a modern C implementation: without the historical Hitachi SHC personality, equal algorithmic output is not compiler provenance or byte proof.</li>
+<li>Treating <code>SDDRVSA.TSK</code> as SH-2 source (it targets the Motorola 68000 sound CPU) or representing <code>IN_OUT.EXA</code>&#39;s SCSP-DSP instructions as SH-2 assembly.</li>
+<li>Changing pointer widths, packed fields, volatile qualifiers, or address aliases for host aesthetics: each is an ABI trial, not a cleanup.</li>
+</ol>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> the assembly-unit manifest binds every retained <code>.S</code> span; <code>docs/assembly.md</code> records the machine contracts; <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/start.S"><code>src/AAA/start.S</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/adx_unpack.S"><code>src/AAA/adx_unpack.S</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/render_pipeline.S"><code>src/AAA/render_pipeline.S</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_dsp.S"><code>src/CPK/cpk/cpk_dsp.S</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S"><code>src/CPK/cpk/cpk_decode16.S</code></a> contain the non-portable instruction boundaries; <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/saturn/sh2.h"><code>include/saturn/sh2.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/saturn/hw.h"><code>include/saturn/hw.h</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/sys.h"><code>include/baroque/sys.h</code></a> contain the ABI and hardware wrappers.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="assembly.html">&larr; D. Assembly provenance</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="stage-overlays.html">F. Disc stages, overlays, and runtime assets &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

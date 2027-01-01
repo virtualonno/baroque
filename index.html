@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baroque | matching decompilation and disassembly | Sega Saturn</title>
+<meta name="description" content="Baroque (Sega Saturn) matching decompilation and disassembly: Japan V1.004, T-33901G">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/baroque/">
+<meta property="og:url" content="https://virtualonno.github.io/baroque/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Baroque | matching decompilation and disassembly | Sega Saturn">
+<meta property="og:description" content="Baroque (Sega Saturn) matching decompilation and disassembly: Japan V1.004, T-33901G">
+<meta property="og:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Baroque | matching decompilation and disassembly | Sega Saturn">
+<meta name="twitter:description" content="Baroque (Sega Saturn) matching decompilation and disassembly: Japan V1.004, T-33901G">
+<meta name="twitter:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","name":"Baroque | matching decompilation and disassembly | Sega Saturn","description":"Baroque (Sega Saturn) matching decompilation and disassembly: Japan V1.004, T-33901G","url":"https://virtualonno.github.io/baroque/","codeRepository":"https://github.com/virtualonno/baroque","image":"https://virtualonno.github.io/baroque/assets/social-preview.png","keywords":"baroque, sega-saturn, saturn, decomp, decompilation, disassembly, matching-decompilation, matching-disassembly, reverse-engineering, game-preservation, sh2, superh, cygnus, c","dateModified":"2027-01-01T06:37:05Z"},{"@type":"WebSite","name":"Baroque | matching decompilation and disassembly | Sega Saturn","url":"https://virtualonno.github.io/baroque/"}]}</script>
+<link rel="stylesheet" href="book/style.css">
+</head>
+<body>
+<main class="page">
+<header class="maketitle">
+<h1 id="baroque">Baroque</h1>
+<p class="doc-subtitle">Matching decompilation and disassembly &middot; Sega Saturn &middot; 2027-01-01</p>
+<p class="doc-repo"><a href="https://github.com/virtualonno/baroque">github.com/virtualonno/baroque</a></p>
+<p class="doc-edition"><a href="book/complete.html">Single-page / print edition</a></p>
+</header>
+<section class="doc-preamble prose">
+<p>A matching decompilation and disassembly of <strong>Baroque</strong> (<em>バロック</em>, Sting, May 1998, Sega Saturn, <code>T-33901G</code> V1.004) in C and Hitachi SH-2 assembly. One source tree targets all four High-WRAM SH-2 executables (the resident core <code>AAA.BIN</code> and the three runtime overlays <code>BRIGHT.BIN</code>, <code>CPK.BIN</code>, and <code>BRQ.BIN</code>) plus the SCSP-DSP effect program (<code>IN_OUT.EXA</code>), together with their linked Sega Basic Library, CRI ADX/Cinepak middleware, and Cygnus GNU C runtime units.</p>
+</section>
+<nav class="toc" aria-label="Table of contents">
+<h2 id="contents">Contents</h2>
+<p class="toc-part">Reference</p>
+<ol class="toc-list">
+<li><a href="book/program-map.html"><span class="toc-title">Program map</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">1</span></a></li>
+<li><a href="book/formats.html"><span class="toc-title">Disc layout and binary formats</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">2</span></a></li>
+<li><a href="book/history.html"><span class="toc-title">Release provenance and compiler archaeology</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">3</span></a></li>
+</ol>
+<p class="toc-part">Systems</p>
+<ol class="toc-list">
+<li><a href="book/systems--boot-and-overlays.html"><span class="toc-title">Boot, High-WRAM memory map, and overlay dispatch</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">4</span></a></li>
+<li><a href="book/systems--rendering-and-vdp.html"><span class="toc-title">Dual-SH2 3D rendering, VDP1 staging, and VDP2 scroll control</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">5</span></a></li>
+<li><a href="book/systems--audio-and-adx.html"><span class="toc-title">Spatial audio, SCSP 68000 sound driver, and CRI ADX streaming</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">6</span></a></li>
+<li><a href="book/systems--dungeon-generation.html"><span class="toc-title">Procedural Neuro Tower floor generation and room fixtures</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">7</span></a></li>
+<li><a href="book/systems--actors-and-combat.html"><span class="toc-title">Actor pools, combat math, status ticks, and script VMs</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">8</span></a></li>
+<li><a href="book/systems--cinepak-and-movies.html"><span class="toc-title">Cinepak FMV playback, dual-SH2 decoding, and backup UI</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">9</span></a></li>
+</ol>
+<p class="toc-part">Investigations and findings</p>
+<ol class="toc-list">
+<li><a href="book/findings.html"><span class="toc-title">Preservation findings</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">10</span></a></li>
+</ol>
+<p class="toc-part">Appendices</p>
+<ol class="toc-list">
+<li><a href="book/building.html"><span class="toc-title">Building and checking the images</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">A</span></a></li>
+<li><a href="book/build-identities.html"><span class="toc-title">Build identities and link contracts</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">B</span></a></li>
+<li><a href="book/names.html"><span class="toc-title">Naming conventions and symbol provenance</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">C</span></a></li>
+<li><a href="book/assembly.html"><span class="toc-title">Assembly provenance</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">D</span></a></li>
+<li><a href="book/kept-constructs.html"><span class="toc-title">Kept constructs and non-C units</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">E</span></a></li>
+<li><a href="book/stage-overlays.html"><span class="toc-title">Disc stages, overlays, and runtime assets</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">F</span></a></li>
+<li><a href="book/town-overlay-verification.html"><span class="toc-title">Retail town-overlay verification</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">G</span></a></li>
+<li><a href="book/hardware-and-runtime.html"><span class="toc-title">Saturn hardware and runtime contracts</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">H</span></a></li>
+<li><a href="book/sddrvsa.html"><span class="toc-title">SDDRVSA.TSK reconstruction and Saturn execution evidence</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">I</span></a></li>
+<li><a href="book/sddrvsa-m68k.html"><span class="toc-title">SDDRVSA.TSK recovered M68000 listing</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">J</span></a></li>
+</ol>
+<p class="toc-part">Index</p>
+<ol class="toc-list">
+<li><a href="book/index-symbols.html"><span class="toc-title">Symbol index</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">Idx</span></a></li>
+</ol>
+</nav>
+<section class="verification-ledger prose" aria-label="Verification">
+<h2>Verification</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Axis</th><th>Status</th><th>Measured scope</th></tr></thead>
+<tbody>
+<tr><td>Source matching</td><td class="ledger-status">verified</td><td>2,534 / 2,534 routines; 469,680 / 469,680 code bytes exact</td></tr>
+<tr><td>Linked-image parity</td><td class="ledger-status">verified</td><td>5 / 5 executables; 532,180 / 532,180 bytes identical</td></tr>
+<tr><td>Runtime parity</td><td class="ledger-status">verified</td><td>4 / 4 declared scenarios match retail in lockstep (338,323,200 steps compared)</td></tr>
+<tr><td>Symbol naming</td><td class="ledger-status">complete</td><td>2,534 / 2,534 routines; 2,093 / 2,093 data; 358 / 358 types named</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="figures" aria-label="Figures">
+<figure class="plate">
+<a href="assets/progress.png"><img src="assets/progress.png" alt="Matching progress" loading="eager"></a>
+<figcaption><strong>Figure 1:</strong> Matching progress.</figcaption>
+</figure>
+<figure class="plate">
+<a href="assets/naming.png"><img src="assets/naming.png" alt="Symbol naming" loading="lazy"></a>
+<figcaption><strong>Figure 2:</strong> Symbol naming.</figcaption>
+</figure>
+</section>
+<article class="prose doc-body">
+<h2 id="source-composition-and-verification">Source composition and verification</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Measure</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Compiled C source units</td><td>474 / 496 (95.6%), including <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/SCSP/in_out.c"><code>src/SCSP/in_out.c</code></a></td></tr>
+<tr><td>Retained game and middleware <code>.S</code> units</td><td>11; classified per span in <a href="book/assembly.html">docs/assembly.md</a></td></tr>
+<tr><td>Cygnus GNU C runtime <code>.S</code> units</td><td>11 built wrappers backed by <code>src/shared/cygnus/</code>; listed in <a href="book/assembly.html">docs/assembly.md</a></td></tr>
+<tr><td>Data-only assembly units</td><td>0; synthetic <code>src/data/</code> splits: 0</td></tr>
+<tr><td>Hardware intrinsic headers</td><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/saturn/sh2.h"><code>include/saturn/sh2.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/saturn/hw.h"><code>include/saturn/hw.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/sys.h"><code>include/baroque/sys.h</code></a>; retained C directives ledgered in <a href="book/kept-constructs.html">docs/kept-constructs.md</a></td></tr>
+</tbody>
+</table>
+</div>
+<p>Cold builds reproduce all five declared retail binaries (<code>BRIGHT.BIN</code>, <code>AAA.BIN</code>, <code>CPK.BIN</code>, <code>BRQ.BIN</code>, and <code>IN_OUT.EXA</code>) byte-exactly with zero differing bytes, and all five pass <code>+0x100</code> origin shift verification (5/5 pass; <a href="book/building.html">docs/building.md</a>, <a href="book/history.html">docs/history.md</a>). Deterministic dual-SH2 Sega Saturn emulator parity covers four scenarios (605,861,825 SH-2 instructions, zero undefined-behavior events, exact register/WRAM/VDP1/VDP2/CRAM/SCSP state against the retail disc) exercising all five rebuilt images, with one-byte mutation probes confirming live execution sensitivity in <code>BRIGHT.BIN</code>, <code>BRQ.BIN</code>, and <code>IN_OUT.EXA</code> (<a href="book/hardware-and-runtime.html">docs/hardware-and-runtime.md</a>). The retail SDDRVSA.TSK now has a trace-backed M68000 source-level reconstruction and the native Saturn runtime has exercised its real reset and PCM path (<a href="book/sddrvsa.html">docs/sddrvsa.md</a>). No original Saturn console hardware capture has been recorded, and <code>IP.BIN</code> plus the raw SDDRVSA.TSK payload remain outside the linked build on the retail disc.</p>
+<h2 id="builds">Builds</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Component</th><th>Disc file</th><th class="align-right">Size</th><th class="align-right">Routines</th><th>Load address</th><th>Entry</th><th>Role</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>BRIGHT</code></td><td><code>BRIGHT.BIN</code></td><td class="align-right">14,584 B</td><td class="align-right">72</td><td><code>0x06058000</code></td><td><code>0x06058000</code></td><td>Brightness calibration overlay</td><td class="cell-hash"><code>120eab50d9bdc1d038f86c3ec73030d6541f6b55932bb5c1baac13e9144e0d70</code></td></tr>
+<tr><td><code>AAA</code></td><td><code>AAA.BIN</code></td><td class="align-right">137,800 B</td><td class="align-right">1,062</td><td><code>0x06004000</code></td><td><code>0x06004030</code></td><td>Resident core (SBL, CRI ADX, DMA/SMPC/CD, 3D and audio core)</td><td class="cell-hash"><code>9c5cbe6dbaf3ff7a530af9b5bff22d4e82eb8e2996739f74087c8f6c17f528e5</code></td></tr>
+<tr><td><code>CPK</code></td><td><code>CPK.BIN</code></td><td class="align-right">121,320 B</td><td class="align-right">462</td><td><code>0x06058000</code></td><td><code>0x06058000</code></td><td>Cinepak FMV playback and backup-RAM overlay</td><td class="cell-hash"><code>8787af79ea6b35430b550b39c8455ca2de1733ab612985773b3a726525c30468</code></td></tr>
+<tr><td><code>BRQ</code></td><td><code>BRQ.BIN</code></td><td class="align-right">257,132 B</td><td class="align-right">938</td><td><code>0x06058000</code></td><td><code>0x06058000</code></td><td>Main gameplay overlay (Neuro Tower, actors, combat, UI)</td><td class="cell-hash"><code>6376e643a57b431739fee95d260df26074ee5171534902038bc4879a75002d57</code></td></tr>
+<tr><td><code>IN_OUT</code></td><td><code>IN_OUT.EXA</code></td><td class="align-right">1,344 B</td><td class="align-right">0</td><td><code>0x25A0B000</code></td><td><code>0x25A0B540</code></td><td>SCSP-DSP effect program (pass-through + 6x ADX de-emphasis)</td><td class="cell-hash"><code>cdb32dd3e6604928bb988d7e7a1f3b6a1432a4a33d032df28cb3b9302c180141</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="state">State</h2>
+<ul>
+<li>Linked Sega Basic Library, CRI ADX, Cinepak 1.20, and Cygnus runtime modules are decompiled in <code>src/AAA/</code>, <code>src/CPK/</code>, <code>src/BRQ/</code>, and <code>src/shared/</code>, with the retained SH-2 assembly units (<code>start.S</code>, <code>render_pipeline.S</code>, <code>adx_unpack.S</code>, <code>fixed.S</code>, <code>trig.S</code>, <code>task_sync.S</code>, <code>task_switch.S</code>, <code>int_dispatch.S</code>, <code>int_set_vector.S</code>, <code>cpk_dsp.S</code>, the three Hitachi SHC-consistent 15-bit decoder callbacks in <code>cpk_decode16.S</code>, and Cygnus arithmetic stubs) inventoried in <a href="book/assembly.html">docs/assembly.md</a>.</li>
+<li>Modern-compiler static soundness runs natively under Clang (<code>saturn</code> / <code>cygnus-sh2</code> 32-bit profile) across all 474 C translation units with zero compile errors and zero <code>strict_aliasing</code> findings (<a href="book/build-identities.html">docs/build-identities.md</a>).</li>
+<li>Matching is a claim about output bytes under the pinned tools, not recovery of original source spelling: where the compiler does not uniquely decide a construct, the C is a reconstruction and descriptive names are chosen here (<a href="book/names.html">docs/names.md</a>).</li>
+<li><code>IP.BIN</code>, the raw Motorola 68000 SCSP sound driver payload (<code>SDDRVSA.TSK</code>), the 42 LZSS-compressed secondary SH-2 stage overlays (<code>BF*.BIN</code>, <code>TOWN*.BIN</code>, <code>LAB.BIN</code>, <code>TRAIN.BIN</code>, <code>TURO.BIN</code> loaded at <code>0x060B8000</code>), fonts, sound banks, and <code>.CAK</code>/<code>.ADX</code> media remain on the reader&#39;s retail disc and are catalogued in <a href="book/formats.html">docs/formats.md</a>. The recovered M68000 listing and native overlay verifier are documented in <a href="book/sddrvsa.html">docs/sddrvsa.md</a>, <a href="book/sddrvsa-m68k.html">docs/sddrvsa_m68k.md</a>, and <a href="book/town-overlay-verification.html">docs/town-overlay-verification.md</a>.</li>
+</ul>
+<h2 id="architecture">Architecture</h2>
+<ul>
+<li>Resident <code>AAA.BIN</code> stays mapped at <code>0x06004000–0x06056D9C</code> and swaps <code>CPK.BIN</code>, <code>BRIGHT.BIN</code>, and <code>BRQ.BIN</code> into the shared 608 KiB arena at <code>0x06058000</code> via the <code>0x06003FFE</code> selector and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/dma/csh.c#L24"><code>CSH_Init()</code></a> cache invalidation (<a href="book/systems--boot-and-overlays.html">docs/systems/boot-and-overlays.md</a>).</li>
+<li>3D scenes execute across both SH-2 CPUs from a 256-node <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/render.h#L46"><code>RenderTransform</code></a> command buffer (<code>0x06030000</code>) into opposite-end Gouraud staging buffers and double-buffered VDP1 tables (<code>0x25C00000</code>), paired with VBlank-flushed VDP2 scroll planes (<a href="book/systems--rendering-and-vdp.html">docs/systems/rendering-and-vdp.md</a>).</li>
+<li>Neuro Tower floors synthesize onto a 64×64 tile grid (<code>g_brq_floor_grid</code>) and 8×8 sector map (<code>g_brq_sector_rooms</code>) via room chaining, three-pass corridor linking, and junction merging (<a href="book/systems--dungeon-generation.html">docs/systems/dungeon-generation.md</a>), driving six static actor/entity/inventory pools and integer combat formulas (<a href="book/systems--actors-and-combat.html">docs/systems/actors-and-combat.md</a>).</li>
+<li>Audio combines Sting&#39;s 9-channel spatial SFX/ambient controller (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/audio.c"><code>src/AAA/audio.c</code></a>), Sega&#39;s 68000 mailbox (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/snd/snd.c"><code>src/AAA/sbl/snd/snd.c</code></a>), and CRI ADX streaming decoded by SCU-DSP microcode (<code>g_adx_dsp_program</code>) or SH-2 assembly (<code>adx_unpack.S</code>) with SCSP DSP de-emphasis filters (<a href="book/systems--audio-and-adx.html">docs/systems/audio-and-adx.md</a>).</li>
+<li>Full-motion video and backup-RAM management run inside <code>CPK.BIN</code>, repurposing 512 KiB of VDP1 VRAM (<code>0x05C00000</code>) as a Cinepak 1.20 FILM ring buffer, bridging <code>.CAK</code> audio into <code>AAA.BIN</code>&#39;s CRI ADX stream engine (<code>0x25A67E80</code>), and presenting 352×224 24-bit frames across a scanline-114 Timer0/VBlank two-bank VDP2 split (<a href="book/systems--cinepak-and-movies.html">docs/systems/cinepak-and-movies.md</a>).</li>
+</ul>
+<h2 id="the-build">The build</h2>
+<p>No original disc images, executables, Sega SDK or CRI middleware archives or headers, or third-party compilers are committed in this repository. Building uses source-built Win32 reconstructions of Cygnus GNU SH-2 GCC <code>2.7-96Q3</code> (<code>cpp-sh-96q3.exe</code>, <code>cc1-sh-96q3.exe</code>; <code>-m2 -O2</code> by default, <code>-O0</code> for SBL CDC, sound, DSP, peripheral sample, and movie display units, and SH-1 <code>-O2</code> without <code>-m2</code> for Cygnus runtime units), Cygnus GNU SH COFF <code>binutils cygnus-2.6-96q3</code> (<code>as-sh-96q3.exe</code>, <code>ld-sh-96q3.exe</code>), and a source-built <code>2.7-95Q3</code>-compatible Cygnus SH compiler (<code>cc1-95q3.exe</code>, Cygnus <code>2.6-95Q2</code> plus Jim Wilson&#39;s pre-October-1995 SH patches) for 33 Cinepak 1.20 units inside <code>CPK.BIN</code> — not original Sega- or Cygnus-shipped Win32 binaries. See <code>config/baroque/</code> and <a href="book/building.html">docs/building.md</a> for exact tool SHA-256 digests, per-unit flags, and verification bounds.</p>
+<h3 id="verifying-with-buildsh">Verifying with <code>build.sh</code></h3>
+<p>In a public distribution checkout, supply local source-built Win32 Cygnus <code>2.7-96Q3</code> / <code>binutils cygnus-2.6-96q3</code> tools (<code>SATURN_CPP</code>, <code>SATURN_CC1</code>, <code>SATURN_AS</code>, <code>SATURN_LD</code>) and source-built <code>2.7-95Q3</code>-compatible <code>cc1-95q3.exe</code> (<code>SATURN_CC1_95Q3</code>) for the 33 <code>cpk-95q3-sh</code> units in <code>CPK.BIN</code> matching the pinned digests in <a href="book/building.html">docs/building.md</a>, along with period Cygnus <code>2.7-96Q3</code> headers (<code>SATURN_SDK0</code>) and a C99 host compiler (<code>HOST_CC</code>, auto-detected from <code>cc</code>, <code>gcc</code>, <code>clang</code>, <code>zig cc</code>, or <code>cl</code>) to build <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/config/baroque/build_tool.c"><code>config/baroque/build_tool.c</code></a>, then run <code>sh build.sh</code> (or <code>sh build.sh --help</code>, <code>-j N</code> / <code>JOBS=N</code>) from the root; see <a href="book/building.html">docs/building.md</a> for the full environment-variable block, tool SHA-256 digests, and verification limits. <code>.github/workflows/verify.yml</code> publishes the committed objdiff match reports from verified local builds without compiling in CI.</p>
+<h2 id="layout">Layout</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Path</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>src/BRIGHT/</code></td><td>Brightness calibration overlay C units (<code>bright_main.c</code> with <code>bright_models.inc</code>, <code>text_renderer.c</code>).</td></tr>
+<tr><td><code>src/AAA/</code></td><td>Resident core C and SH-2 assembly units (Sting core, SBL 6.01, CRI ADX/SCSP, Cygnus runtime).</td></tr>
+<tr><td><code>src/CPK/</code></td><td>Cinepak FMV playback and backup-RAM overlay C and assembly units.</td></tr>
+<tr><td><code>src/BRQ/</code></td><td>Main gameplay overlay C units (dungeon generation, actors, combat, rendering, HUD, save).</td></tr>
+<tr><td><code>src/SCSP/</code></td><td>SCSP-DSP effect program (<code>in_out.c</code>, semantic C macro encoding for <code>IN_OUT.EXA</code>).</td></tr>
+<tr><td><code>src/shared/</code></td><td>Shared SBL and Cygnus runtime units compiled across multiple overlays.</td></tr>
+<tr><td><code>include/</code></td><td>Shared game, hardware, SBL, middleware, and Cygnus headers.</td></tr>
+<tr><td><code>config/baroque/</code></td><td>Per-program build metadata and verification tables.</td></tr>
+<tr><td><code>docs/</code></td><td>Architecture chapters, subsystem references, binary formats, findings, and forensic appendices.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="technical-book--documentation">Technical Book &amp; Documentation</h2>
+<ul>
+<li><a href="book/program-map.html">docs/program-map.md</a>: multi-CPU Saturn memory map, boot chain, overlay dispatch, executable inventory, and the subsystem index.</li>
+<li><a href="book/building.html">docs/building.md</a>: pinned toolchain hashes (including <code>cc1-95q3.exe</code>), per-unit flags, linker scripts, and verification limits.</li>
+<li><a href="book/build-identities.html">docs/build-identities.md</a>: compiler personalities, SH-2 ABI, literal pools, BSS shiftability, and modern-compiler soundness.</li>
+<li><a href="book/stage-overlays.html">docs/stage-overlays.md</a>: the three-tier load chain, all 42 compressed stage packs, LZSS framing, and secondary-image layout; <a href="book/town-overlay-verification.html">docs/town-overlay-verification.md</a> preserves the measured town-overlay verification report.</li>
+<li><a href="book/hardware-and-runtime.html">docs/hardware-and-runtime.md</a>: SH-2, SMPC, CD-Block/GFS, SCU, VDP1/VDP2, SCSP, and deterministic runtime-proof contracts.</li>
+<li><a href="book/formats.html">docs/formats.md</a>: retail disc filesystem inventory, <code>IP.BIN</code>, <code>SDDRVSA.TSK</code>/<code>TES.BIN</code>, LZSS codecs, stage overlays, text/UI formats, ADX/FILM containers, and Backup RAM records.</li>
+<li><a href="book/sddrvsa.html">docs/sddrvsa.md</a>: trace-backed M68000 source reconstruction, retail sound-bank playback, and the native verifier for all nine town overlays.</li>
+<li><a href="book/names.html">docs/names.md</a>: embedded disc strings, symbol provenance tiers, SH COFF prefixes, and cross-overlay exports.</li>
+<li><a href="book/history.html">docs/history.md</a>: release chronology, multi-layer disc overlays, and the three-compiler composition inside <code>CPK.BIN</code>.</li>
+<li><a href="book/kept-constructs.html">docs/kept-constructs.md</a>: the complete ledger of retained SH-2, SCU-DSP, SCSP-DSP, runtime, alignment, volatile, and compiler-shaped constructs.</li>
+<li><a href="book/assembly.html">docs/assembly.md</a>: per-span provenance for every SH-2 assembly unit and Cygnus runtime archive member.</li>
+<li><a href="book/findings.html">docs/findings.md</a>: code-verified retail bugs, unreached audio debug routines, orphaned disc binaries, and compiler forensics.</li>
+</ul>
+<h3 id="subsystem-chapters">Subsystem chapters</h3>
+<ul>
+<li><a href="book/systems--boot-and-overlays.html">Boot and overlays</a></li>
+<li><a href="book/systems--rendering-and-vdp.html">Rendering and VDP1/VDP2</a></li>
+<li><a href="book/systems--dungeon-generation.html">Dungeon generation</a></li>
+<li><a href="book/systems--actors-and-combat.html">Actors and combat</a></li>
+<li><a href="book/systems--audio-and-adx.html">Audio and CRI ADX</a></li>
+<li><a href="book/systems--cinepak-and-movies.html">Cinepak and movies</a></li>
+</ul>
+<h2 id="licence">Licence</h2>
+<p>Original game: <strong>Baroque</strong> © 1998 Sting. No retail disc images, executables, Sega SDK files, CRI middleware binaries, or compiler binaries are committed in this repository.</p>
+<p>The material authored here (reconstructed source text, names, comments, documentation, and build configuration) is licensed under both the Viral Public License (<a href="https://github.com/virtualonno/baroque/blob/master/LICENSE-VPL">LICENSE-VPL</a>) and the Source Seppuku License (<a href="https://github.com/virtualonno/baroque/blob/master/LICENSE-SSL">LICENSE-SSL</a>). The Cygnus GNU C runtime sources (<code>src/shared/cygnus/</code> and per-program wrappers) carry separate FSF provenance and notices (GPL version 2 or later with runtime linking permissions); see <a href="book/assembly.html">docs/assembly.md</a>. That grant covers only what is authored here; the original game, Sega Basic Library, and CRI middleware remain their respective owners&#39;.</p>
+</article>
+</main>
+</body>
+</html>

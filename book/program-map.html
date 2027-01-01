@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program map | Baroque Technical Reference</title>
+<meta name="description" content="Baroque (T-33901G, V1.004, Japan) distributes runtime execution across five Sega Saturn processing units: the Master SH-2 and Slave SH-2 CPUs at 28 MHz...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/baroque/book/program-map.html">
+<meta property="og:url" content="https://virtualonno.github.io/baroque/book/program-map.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Program map | Baroque Technical Reference">
+<meta property="og:description" content="Baroque (T-33901G, V1.004, Japan) distributes runtime execution across five Sega Saturn processing units: the Master SH-2 and Slave SH-2 CPUs at 28 MHz...">
+<meta property="og:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Program map | Baroque Technical Reference">
+<meta name="twitter:description" content="Baroque (T-33901G, V1.004, Japan) distributes runtime execution across five Sega Saturn processing units: the Master SH-2 and Slave SH-2 CPUs at 28 MHz...">
+<meta name="twitter:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Program map","description":"Baroque (T-33901G, V1.004, Japan) distributes runtime execution across five Sega Saturn processing units: the Master SH-2 and Slave SH-2 CPUs at 28 MHz...","url":"https://virtualonno.github.io/baroque/book/program-map.html","isPartOf":{"@type":"WebSite","name":"Baroque","url":"https://virtualonno.github.io/baroque/"},"image":"https://virtualonno.github.io/baroque/assets/social-preview.png","dateModified":"2027-01-01T06:37:05Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Baroque","item":"https://virtualonno.github.io/baroque/"},{"@type":"ListItem","position":2,"name":"Reference"},{"@type":"ListItem","position":3,"name":"Program map","item":"https://virtualonno.github.io/baroque/book/program-map.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 1. Program map</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 1</p>
+<h1 id="program-map">Program map</h1>
+</header>
+<section class="chapter-lead">
+<p>Baroque (<code>T-33901G</code>, V1.004, Japan) distributes runtime execution across five Sega Saturn processing units: the Master SH-2 and Slave SH-2 CPUs at 28 MHz, the SCU-DSP, the Motorola 68000 sound CPU, and the SCSP DSP, driving VDP1 and VDP2. Its primary SH-2 code lives in four High-WRAM executables on the retail disc: one resident system and engine core (<code>AAA.BIN</code>) and three overlays (<code>BRIGHT.BIN</code>, <code>CPK.BIN</code>, and <code>BRQ.BIN</code>) swapped sequentially into <code>0x06058000</code>. All address ranges below are hexadecimal and end-exclusive.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#hardware-platform-constraints-and-global-memory-map">Hardware platform constraints and global memory map</a></li>
+<li><a href="#executable-inventory">Executable inventory</a></li>
+<li><a href="#boot-chain-overlay-lifecycle-and-coprocessor-topology">Boot chain, overlay lifecycle, and coprocessor topology</a></li>
+<li><a href="#module-layout-across-executables">Module layout across executables</a></li>
+<li><a href="#subsystems">Subsystems</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;1.&quot;;">
+<h2 id="hardware-platform-constraints-and-global-memory-map">Hardware platform constraints and global memory map</h2>
+<p>Both SH-2 CPUs share 1 MiB of High Work RAM (<code>0x06000000–0x060FFFFF</code>, uncached mirror <code>0x26000000</code>) and 1 MiB of uncached Low Work RAM (<code>0x00200000–0x002FFFFF</code>), each behind an independent 4 KiB 4-way set-associative cache (64 lines × 16 bytes per way) with no hardware bus snooping. Every cross-CPU flag (<code>g_aaa_render_sync</code>, <code>g_cpk_slave_busy</code>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/dma/dma_result.c#L4"><code>DMA_CpuAllResult()</code></a>) must therefore cross the uncached <code>0x20000000</code> mirror, and every overlay load or cross-CPU structure update flushes or purges cache lines explicitly via <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/dma/csh.c#L24"><code>CSH_Init()</code></a> or <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/dma/csh.c#L45"><code>CSH_Purge()</code></a>.</p>
+<p>VDP1 provides 512 KiB of VRAM at <code>0x05C00000</code> (<code>0x25C00000</code> uncached). VDP2 provides 512 KiB of VRAM across four 128 KiB banks (<code>A0</code>, <code>A1</code>, <code>B0</code>, <code>B1</code> at <code>0x25E00000–0x25E7FFFF</code>), 4 KiB of Color RAM (<code>0x25F00000</code>), and 288 bytes of I/O registers (<code>0x25F80000</code>). The SCU-DSP holds 256 words of 32-bit Program RAM and four 64-word Data RAM banks (<code>0x25FE0080</code>). The Motorola 68000 and SCSP share 512 KiB of Sound RAM mapped into SH-2 space at <code>0x25A00000–0x25A7FFFF</code>, with SCSP control and 128-step DSP <code>MPRO</code> registers at <code>0x25B00000</code>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Bus / bank</th><th>Address range</th><th class="align-right">Size</th><th>Active owners and runtime role</th></tr>
+</thead>
+<tbody>
+<tr><td>High WRAM</td><td><code>0x06000000–0x06000FFF</code></td><td class="align-right">4,096 B</td><td>Saturn BIOS work RAM and jump vectors (<code>SYS_CHGSYSCK_VEC</code> <code>0x06000320</code>, <code>BUP_LIB_VEC</code> <code>0x06000354</code>)</td></tr>
+<tr><td>High WRAM</td><td><code>0x06001000–0x060037FF</code></td><td class="align-right">10,240 B</td><td>Cold-boot <code>IP.BIN</code> footprint (<code>0x06002000–0x06003E2B</code>), cleared once by <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c#L34"><code>main()</code></a> into persistent <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/sys.h#L63"><code>BaroqueWorkRam</code></a> / <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_save.h#L81"><code>BrqSaveWork</code></a> / <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/movie/backup.h#L28"><code>CpkBackup</code></a></td></tr>
+<tr><td>High WRAM</td><td><code>0x06003FFE–0x06003FFF</code></td><td class="align-right">2 B</td><td>16-bit overlay selector (<code>0</code> = <code>BRQ</code>, <code>1</code> = <code>BRIGHT</code>, <code>2</code> = <code>CPK</code>)</td></tr>
+<tr><td>High WRAM</td><td><code>0x06004000–0x06056D9C</code></td><td class="align-right">339,356 B</td><td>Resident <code>AAA.BIN</code> (<code>.text</code> 129,280 B, <code>.data</code> 8,520 B, <code>.bss</code> 201,548 B)</td></tr>
+<tr><td>High WRAM</td><td><code>0x06058000–0x060EFFFF</code></td><td class="align-right">622,592 B</td><td>Primary overlay arena (<code>BRIGHT</code>, <code>CPK</code>, or <code>BRQ</code>); zeroed by <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c#L84"><code>aaa_clear_overlay()</code></a> before each load</td></tr>
+<tr><td>High WRAM</td><td><code>0x060B8000–0x060F5FCC</code></td><td class="align-right">up to 253,900 B</td><td>Secondary SH-2 stage overlay unpacked by <code>BRQ.BIN</code> (<code>BF01..BF22S</code>, <code>TOWN*</code>, <code>LAB</code>, <code>TRAIN</code>, <code>TURO.BIN</code>); <code>BF04.BIN</code> reaches <code>0x060F5FCC</code></td></tr>
+<tr><td>High WRAM</td><td><code>0x060F0000–0x060FBFFF</code></td><td class="align-right">49,152 B</td><td>Master SH-2 stack (initial <code>r15 = 0x060FC000</code> in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/start.S"><code>src/AAA/start.S</code></a>; 24,628 B headroom above <code>BF04.BIN</code>)</td></tr>
+<tr><td>High WRAM</td><td><code>0x060FC000–0x060FD7FF</code></td><td class="align-right">6,144 B</td><td>VDP1 indirect DMA table (<code>512 × 12</code> B entries initialized by <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/spr/spr_init.c#L128"><code>SPR_InitEntryTable()</code></a>)</td></tr>
+<tr><td>Low WRAM</td><td><code>0x00200000–0x002FFFFF</code></td><td class="align-right">1,048,576 B</td><td><code>BRIGHT</code>/<code>BRQ</code>: static UI, font (<code>0x00220000</code>), text map/cells (<code>0x00242000</code>/<code>0x00244000</code>), LZSS scratch (<code>0x0025B000</code>), and <code>.TXD</code>/driver staging (<code>0x00280000</code>). <code>CPK</code>: 512 × 2 KiB block heap (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/movie/movie_mem.c#L263"><code>cpk_mem_alloc()</code></a>)</td></tr>
+<tr><td>VDP1 VRAM</td><td><code>0x25C00000–0x25C7FFFF</code></td><td class="align-right">524,288 B</td><td><code>AAA</code>/<code>BRIGHT</code>/<code>BRQ</code>: root jump, double-buffered 512-cmd/768-Gouraud/256-CLUT tables (<code>0x00000–0x0F01F</code>) + 462,816 B texture heap. <code>CPK</code> FMV: reclaimed as 512 KiB <code>FILM</code> ring buffer (<code>0x05C00000</code>)</td></tr>
+<tr><td>VDP2 VRAM</td><td><code>0x25E00000–0x25E7FFFF</code></td><td class="align-right">524,288 B</td><td><code>BRIGHT</code>/<code>BRQ</code>: 4bpp text cells (<code>A0</code>), text map (<code>B0</code>), HUD/UI (<code>0x25E08000</code>). <code>CPK</code> FMV: 352×224 32-bit NBG0 bitmap split across Bank A0 (<code>0x25E08000</code>) and Bank B0 (<code>0x25E40000</code>)</td></tr>
+<tr><td>VDP2 CRAM</td><td><code>0x25F00000–0x25F00FFF</code></td><td class="align-right">4,096 B</td><td>15-bit RGB555 or 24-bit color palettes flushed from <code>0x060558F0</code> (<code>AAA</code>) or <code>g_cpk_palette_shadow</code> (<code>CPK</code>)</td></tr>
+<tr><td>SCSP RAM</td><td><code>0x25A00000–0x25A06504</code></td><td class="align-right">25,860 B</td><td>68000 sound driver <code>SDDRVSA.TSK</code> (<code>Ver- 2.09</code>; work <code>0x440</code>, map <code>0x500</code>, mailbox <code>0x700</code>, PCM cursors <code>0x7A0</code>)</td></tr>
+<tr><td>SCSP RAM</td><td><code>0x25A0B000–0x25A5B0FE</code></td><td class="align-right">327,934 B</td><td><code>TES.BIN</code> sound areas: <code>IN_OUT.EXA</code> DSP (<code>0x0B000</code>), DSP work (<code>0x0C000</code>), tone banks (<code>0x10040</code>, <code>0x2FFBC</code>), sequence banks (<code>0x4EFA0</code>, <code>0x4F4A0</code>, <code>0x5710C</code>)</td></tr>
+<tr><td>SCSP RAM</td><td><code>0x25A67000–0x25A7FFFF</code></td><td class="align-right">102,400 B</td><td>CRI ADX PCM rings (<code>0x25A67E80</code>: 4 × <code>0x4040</code> mono SFX + 2 × <code>0x4040</code> stereo BGM/FMV -&gt; <code>0x25A80000</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="diagram-figure dsl-memory-map">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 662.4 526.3" width="662.4" height="526.3" role="img" aria-label="Baroque High Work RAM partition (0x06000000–0x06100000, 1 MiB)">
+<defs>
+<pattern id="hatch-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+<marker id="mm-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7" markerHeight="6" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+</defs>
+<text x="331.2" y="22" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">Baroque High Work RAM partition (0x06000000–0x06100000, 1 MiB)</text>
+<rect x="88.8" y="42" width="340" height="52" fill="url(#hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="53" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x06000000</text>
+<rect x="154.6" y="51" width="208.4" height="34" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="258.8" y="65" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Saturn BIOS work RAM &amp; vectors</text>
+<text x="258.8" y="78.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">4 KiB</text>
+<rect x="88.8" y="94" width="340" height="57.8" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="105" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x06001000</text>
+<text x="258.8" y="119.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Persistent work RAM + selector (0x06003FFE)</text>
+<text x="258.8" y="133.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">12 KiB</text>
+<rect x="88.8" y="151.8" width="340" height="75.2" fill="#e6e6e6" stroke="#000000" stroke-width="1.5"/>
+<text x="80.8" y="162.8" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x06004000</text>
+<text x="80.8" y="224" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x06056D9C</text>
+<text x="258.8" y="186.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Resident AAA.BIN (.text / .data / .bss)</text>
+<text x="258.8" y="199.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">331.4 KiB</text>
+<line x1="88.8" y1="234" x2="428.8" y2="234" stroke="#777777" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="88.8" y="241" width="340" height="76" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="252" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x06058000</text>
+<text x="258.8" y="276" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Primary overlay arena (BRIGHT / CPK / BRQ)</text>
+<text x="258.8" y="289.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">384 KiB</text>
+<rect x="88.8" y="317" width="340" height="73.7" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="328" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x060B8000</text>
+<text x="258.8" y="350.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Secondary stage overlay (42 LZSS packs)</text>
+<text x="258.8" y="364.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">247.9 KiB</text>
+<rect x="88.8" y="390.7" width="340" height="61.4" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="401.7" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x060F5FCC</text>
+<text x="258.8" y="418.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Master SH-2 stack headroom (SP = 0x060FC000)</text>
+<text x="258.8" y="431.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">24.1 KiB</text>
+<rect x="88.8" y="452.1" width="340" height="54.1" fill="url(#hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="463.1" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x060FC000</text>
+<text x="80.8" y="503.3" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x060FD800</text>
+<rect x="144.5" y="462.2" width="228.7" height="34" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="258.8" y="476.2" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">VDP1 indirect DMA table (512 x 12 B)</text>
+<text x="258.8" y="489.7" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">6 KiB</text>
+<path d="M 428.8 189.4 L 448.8 189.4 L 448.8 279 L 430.8 279" fill="none" stroke="#000000" stroke-width="1.0" marker-end="url(#mm-arr-0)"/>
+<path d="M 428.8 279 L 464.8 279 L 464.8 353.9 L 430.8 353.9" fill="none" stroke="#000000" stroke-width="1.0" marker-end="url(#mm-arr-0)"/>
+<line x1="448.8" y1="234.2" x2="488.8" y2="234.2" stroke="#666666" stroke-width="0.75"/>
+<text x="492.8" y="237.4" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" font-style="italic" fill="#000000">aaa_load_disc_file + CSH_Init</text>
+<line x1="464.8" y1="316.4" x2="488.8" y2="316.4" stroke="#666666" stroke-width="0.75"/>
+<text x="492.8" y="319.6" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" font-style="italic" fill="#000000">aaa_unpack_lzss</text>
+</svg>
+</div>
+<figcaption><strong>Figure 1.1:</strong> Baroque High Work RAM partition (0x06000000–0x06100000, 1 MiB)</figcaption>
+</figure>
+<h2 id="executable-inventory">Executable inventory</h2>
+<h3 id="rebuilt-primary-sh-2-executables">Rebuilt primary SH-2 executables</h3>
+<p>Each disc image backs <code>.text</code> (code, constant pools, and read-only tables) and initialized <code>.data</code> (61,156 bytes combined across all four images). <code>.bss</code> is zeroed in RAM by <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c#L25"><code>aaa_clear_bss()</code></a> (for <code>AAA.BIN</code>) or <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c#L84"><code>aaa_clear_overlay()</code></a> (for the three overlays).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Image</th><th class="align-right">File size</th><th><code>.text</code> (size)</th><th><code>.data</code> (size)</th><th><code>.bss</code> (size)</th><th>Entry</th><th class="align-right">Units (<code>.c</code> / <code>.S</code>)</th><th class="align-right">Routines / data</th></tr>
+</thead>
+<tbody>
+<tr><td><code>AAA.BIN</code></td><td class="align-right">137,800 B</td><td><code>0x06004000–0x06023900</code> (129,280 B)</td><td><code>0x06023900–0x06025A48</code> (8,520 B)</td><td><code>0x06025A50–0x06056D9C</code> (201,548 B)</td><td><code>0x06004030</code></td><td class="align-right">102 / 18</td><td class="align-right">1,062 / 112</td></tr>
+<tr><td><code>BRIGHT.BIN</code></td><td class="align-right">14,584 B</td><td><code>0x06058000–0x0605ABF0</code> (11,248 B)</td><td><code>0x0605ABF0–0x0605B8F8</code> (3,336 B)</td><td><code>0x0605B900–0x0605BE20</code> (1,312 B)</td><td><code>0x06058000</code></td><td class="align-right">4 / 0</td><td class="align-right">72 / 88</td></tr>
+<tr><td><code>CPK.BIN</code></td><td class="align-right">121,320 B</td><td><code>0x06058000–0x06074D60</code> (118,112 B)</td><td><code>0x06074D60–0x060759E8</code> (3,208 B)</td><td><code>0x060759F0–0x060ED140</code> (489,296 B)</td><td><code>0x06058000</code></td><td class="align-right">91 / 3</td><td class="align-right">462 / 119</td></tr>
+<tr><td><code>BRQ.BIN</code></td><td class="align-right">257,132 B</td><td><code>0x06058000–0x0608B860</code> (211,040 B)</td><td><code>0x0608B860–0x06096C6C</code> (46,092 B)</td><td><code>0x06096C70–0x060A36B4</code> (51,780 B)</td><td><code>0x06058000</code></td><td class="align-right">276 / 1</td><td class="align-right">938 / 1,115</td></tr>
+<tr><td><code>IN_OUT.EXA</code></td><td class="align-right">1,344 B</td><td>— (0 B)</td><td><code>0x25A0B000–0x25A0B540</code> (1,344 B)</td><td>— (0 B)</td><td><code>0x25A0B540</code></td><td class="align-right">1 / 0</td><td class="align-right">0 / 1</td></tr>
+</tbody>
+</table>
+</div>
+<p>Thirteen shared C units and four shared assembly files under <code>src/shared/</code> are included into per-program wrappers rather than compiled separately. Because <code>BRIGHT.BIN</code>, <code>CPK.BIN</code>, and <code>BRQ.BIN</code> all map at <code>0x06058000</code>, every overlay virtual address must name its executable.</p>
+<h3 id="embedded-scu-dsp-microcode-and-non-rebuilt-disc-code">Embedded SCU-DSP microcode and non-rebuilt disc code</h3>
+<p>Two SCU-DSP programs live inside the matched SH-2 binaries and rebuild byte-exact from source:</p>
+<ul>
+<li>CRI ADX decoder (<code>g_adx_dsp_program[256]</code> in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/codec/adx_data.inc"><code>src/AAA/codec/adx_data.inc</code></a>, VA <code>0x06024EC0</code> in <code>AAA.BIN</code> <code>.data</code>, 1,024 bytes): 204 active 32-bit SCU-DSP instructions followed by 52 zero NOP words, uploaded by <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/dma/dsp.c#L5"><code>DSP_LoadProgram()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/dma/dsp.c"><code>src/AAA/sbl/dma/dsp.c</code></a>) to unpack up to eight 4-bit ADX channels per <code>DSP_Start(0)</code> call.</li>
+<li>Cinepak async PCM copy microcode (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_dsp.S"><code>src/CPK/cpk/cpk_dsp.S</code></a>, VA <code>0x06068840–0x060688C0</code> in <code>CPK.BIN</code> <code>.text</code>, 32 active 32-bit words / 128 bytes): streams 256-byte blocks through SCU-DSP Data RAM bank 3 when Cinepak PCM mode 3 is selected (unused by Baroque&#39;s mode 0 runtime setup).</li>
+</ul>
+<p>Four non-rebuilt executable payload categories remain on the retail disc outside the five rebuilt images above (documented in <a href="formats.html">formats.md</a>): <code>IP.BIN</code> (7,724 active bytes of Sega Saturn boot/security/<code>SYS_INIT</code> code), <code>SDDRVSA.TSK</code> (25,860-byte Motorola 68000 sound driver), the 42 LZSS-compressed secondary SH-2 stage overlays loaded at <code>0x060B8000</code> (598,012 bytes of stage <code>g_brq_fixtures-&gt;setup</code> and fixture-constructor code and tail data across all 42 files), and the unreferenced 162-byte SH-2 stub <code>ENE00.BIN</code>. The SCSP-DSP effect program <code>IN_OUT.EXA</code> (1,344 bytes) is rebuilt byte-exact from semantic C macros in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/SCSP/in_out.c"><code>src/SCSP/in_out.c</code></a>.</p>
+<h2 id="boot-chain-overlay-lifecycle-and-coprocessor-topology">Boot chain, overlay lifecycle, and coprocessor topology</h2>
+<p><a href="https://github.com/virtualonno/baroque/blob/master/src/AAA/start.S">start.S</a> initializes <code>r15</code> to <code>0x060FC000</code> and jumps to <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c#L17"><code>aaa_entry()</code></a> in <a href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c">boot.c</a>. <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c#L25"><code>aaa_clear_bss()</code></a> zeroes resident <code>.bss</code>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c#L34"><code>main()</code></a> brings up SCU DMA, VDP2, VDP1, GFS, SMPC, and the 68000 sound driver (<code>SDDRVSA.TSK</code> + <code>TES.BIN</code> + six sound banks), clears <code>0x06001000–0x060037FF</code> once, and seeds <code>0x06003FFE</code> with <code>2</code> (<code>CPK.BIN</code>). On every loop pass, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c#L34"><code>main()</code></a> runs <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c#L84"><code>aaa_clear_overlay()</code></a>, loads FID 60 (<code>BRQ.BIN</code>), FID 59 (<code>BRIGHT.BIN</code>), or FID 69 (<code>CPK.BIN</code>) to <code>0x06058000</code>, invalidates all 4×64 cache tags with <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/dma/csh.c#L24"><code>CSH_Init()</code></a>, and calls <code>0x06058000</code>.</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 842.3 466" width="842.3" height="466" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-1" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-1" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 172.6 58 C 172.6 74 200.4 74 200.4 90" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 481.1 58 C 481.1 74 455.8 74 455.8 90" fill="none" stroke="#000000" stroke-width="0.9" marker-start="url(#tikz-arr-s-1)" marker-end="url(#tikz-arr-1)"/>
+<path d="M 200.4 120 C 200.4 142 114.4 142 114.4 164" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 50.2 223 C 50.2 239 106.2 239 106.2 255" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 178.7 223 C 178.7 239 538.1 239 538.1 255" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 114.4 223 C 114.4 239 316.2 239 316.2 255" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 316.2 299 C 316.2 309 206.6 309 206.6 319 L 206.6 378 C 206.6 400 328.1 400 328.1 422" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 194.7 277 C 674.6 277 674.6 105 527.7 105" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 638.6 277 C 700.6 277 700.6 105 527.7 105" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 415.7 277 C 726.6 277 726.6 105 527.7 105" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 285.5 120 C 285.5 142 312.5 142 312.5 164" fill="none" stroke="#000000" stroke-width="0.9" marker-start="url(#tikz-arr-s-1)" marker-end="url(#tikz-arr-1)"/>
+<path d="M 370.7 120 C 370.7 142 506.1 142 506.1 164 L 506.1 171.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 506.1 215.5 C 506.1 216.5 660.6 216.5 660.6 217.5 L 660.6 299 C 660.6 309 264.4 309 264.4 319" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 455.8 120 C 455.8 142 674.6 142 674.6 164 L 674.6 299 C 674.6 309 391.8 309 391.8 319" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<rect x="30.6" y="14" width="284.1" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="172.6" y="32.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="172.6">Saturn BIOS -&gt; IP.BIN</tspan><tspan x="172.6" dy="15">(0x06002000-0x06003E2B) -&gt; jump 0x06004000</tspan></text>
+<rect x="128.5" y="90" width="399.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="328.1" y="108.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="328.1">AAA.BIN Resident Core (0x06004000-0x06056D9C, SP 0x060FC000)</tspan></text>
+<rect x="336.7" y="14" width="288.9" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="481.1" y="32.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="481.1">Persistent Work RAM (0x06001000-0x060037FF,</tspan><tspan x="481.1" dy="15">10,240 B; sel 0x06003FFE)</tspan></text>
+<rect x="14" y="164" width="200.9" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="114.4" y="182.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="114.4">Overlay Arena</tspan><tspan x="114.4" dy="15">(0x06058000-0x060EFFFF,</tspan><tspan x="114.4" dy="15">622,592 B; cleared + CSH_Init())</tspan></text>
+<rect x="17.6" y="255" width="177.1" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="106.2" y="273.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="106.2">CPK.BIN (FID 69, sel 2,</tspan><tspan x="106.2" dy="15">121,320 B: FMV + backup UI)</tspan></text>
+<rect x="437.7" y="255" width="200.9" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="538.1" y="273.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="538.1">BRIGHT.BIN (FID 59, sel 1,</tspan><tspan x="538.1" dy="15">14,584 B: brightness calibration)</tspan></text>
+<rect x="216.7" y="255" width="199" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="316.2" y="273.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="316.2">BRQ.BIN (FID 60, sel 0, 257,132</tspan><tspan x="316.2" dy="15">B: Neuro Tower gameplay)</tspan></text>
+<rect x="108.7" y="422" width="438.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="328.1" y="440.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="328.1">42 Stage Overlays (0x060B8000, LZSS -&gt; up to 253,900 B; setup + fixtures)</tspan></text>
+<rect x="236.9" y="164" width="151.1" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="312.5" y="182.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="312.5">Slave SH-2</tspan><tspan x="312.5" dy="15">(aaa_render_worker_b()</tspan><tspan x="312.5" dy="15">/ cpk_slave_main())</tspan></text>
+<rect x="410" y="171.5" width="192.2" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="506.1" y="189.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="506.1">SCU-DSP (g_adx_dsp_program</tspan><tspan x="506.1" dy="15">204w / cpk_dsp.S 32w)</tspan></text>
+<rect x="228.6" y="319" width="199.1" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="328.1" y="337.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="328.1">M68000 + SCSP</tspan><tspan x="328.1" dy="15">(SDDRVSA.TSK @ 0x25A00000,</tspan><tspan x="328.1" dy="15">mailbox 0x25A00700)</tspan></text>
+<rect x="98.7" y="133.5" width="117.5" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="157.4" y="145.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="157.4">aaa_load_disc_file()</tspan></text>
+<rect x="182.3" y="382.7" width="145.2" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="254.9" y="394.6" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="254.9">brq_load_sequence_step()</tspan><tspan x="254.9" dy="13">+ aaa_unpack_lzss()</tspan></text>
+<rect x="524" y="226.2" width="145.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="596.5" y="238.1" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="596.5">write 0x06003FFE, return</tspan></text>
+<rect x="675.2" y="182.5" width="145.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="747.7" y="194.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="747.7">write 0x06003FFE, return</tspan></text>
+<rect x="666.5" y="154.9" width="145.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="739" y="166.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="739">write 0x06003FFE, return</tspan></text>
+<rect x="247.4" y="127" width="103.2" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="299" y="138.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="299">uncached sync +</tspan><tspan x="299" dy="13">TASK_Schedule()</tspan></text>
+<rect x="398.4" y="133.5" width="80" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="438.4" y="145.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="438.4">DSP_Start(0)</tspan></text>
+<rect x="491.5" y="133.5" width="147.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="565.2" y="145.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="565.2">SND_* / adx_scmd_exec()</tspan></text>
+</svg>
+</div>
+</figure>
+<h2 id="module-layout-across-executables">Module layout across executables</h2>
+<p><code>AAA.BIN</code> places Sting&#39;s resident kernel first (<code>start.S</code>, <code>boot.c</code>, <code>render_params.c</code>, <code>scene.c</code>, <code>render_pipeline.S</code>, <code>audio.c</code> across <code>0x06004000–0x06007A28</code>), followed by the CRI ADX streaming and SCU-DSP stack (<code>0x06007A28–0x0600EBC4</code>), Sega Basic Library (<code>TASK</code>, <code>PER</code>, <code>SPR</code>, <code>SCL</code>, <code>MTH</code>/<code>FIX</code>, <code>DMA</code>, <code>GFS_SBL 2.14</code>, <code>INT</code>, <code>CDC</code>, <code>CSH</code>, <code>SND</code>, <code>DSP</code> across <code>0x0600EBC4–0x06022D8C</code>), and Cygnus runtime archive members (<code>0x06022D8C–0x06023900</code>).</p>
+<p><code>BRQ.BIN</code> groups initialization, stage loading, and event scripting (<code>src/BRQ/*.c</code>) ahead of its five subsystem subdirectories: <code>src/BRQ/actor/</code> (object pools, combat damage, knockback, status ticks, actor bytecode VM), <code>src/BRQ/player/</code> (movement, attack, items, traps, leveling), <code>src/BRQ/render/</code> (11×11 tile culling, Gouraud lighting blends, actor VRAM staging, windows), <code>src/BRQ/world/</code> (procedural room chaining, corridor routing, junction merging, room fixtures), <code>src/BRQ/ui/</code> (HUD, inventory, map, dialogs), and <code>src/BRQ/save/</code> (Backup RAM save/load and 50-entry ranking), closing with Cygnus floating-point and 64-bit integer helpers (<code>src/BRQ/cygnus/</code>).</p>
+<p><code>CPK.BIN</code> separates Sting&#39;s movie front end and backup-RAM menu (<code>src/CPK/movie/</code>, <code>0x06058000–0x060631B8</code>) from Sega&#39;s Cinepak 1.20 player (<code>src/CPK/cpk/</code>, <code>0x060631B8–0x060693F8</code>) and the display, SBL DMA, and Cygnus runtime tail (<code>0x060693F8–0x06074D60</code>):</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 523.1 348" width="523.1" height="348" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-2" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-2" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 123.8 44 C 123.8 60 246.1 60 246.1 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 246.1 106 L 246.1 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 246.1 182 L 246.1 214" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 246.1 258 C 246.1 274 163 274 163 290" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 408.3 44 C 408.3 60 509.1 60 509.1 76 L 509.1 106 C 509.1 122 423.6 122 423.6 138 L 423.6 182 C 423.6 198 450.5 198 450.5 214 L 450.5 258 C 450.5 274 369.1 274 369.1 290" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<rect x="43.8" y="14" width="444.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="266.1" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="266.1">Movie Front End and Backup UI (src/CPK/movie/, 0x06058000-0x060631B8)</tspan></text>
+<rect x="14" y="76" width="464.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="246.1" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="246.1">Cinepak 1.20 Stream API (src/CPK/cpk/: GFS preload, ring buffer, PCM bridge)</tspan></text>
+<rect x="99.6" y="138" width="293" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="246.1" y="156.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="246.1">Dual SH-2 and SCU DSP Copy (cpk_slave.c,</tspan><tspan x="246.1" dy="15">cpk_jobs.c, cpk_dsp.S 0x060687D0-0x060688C0)</tspan></text>
+<rect x="72.6" y="214" width="346.9" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="246.1" y="232.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="246.1">15/24-bit Cinepak Decoders (Cygnus</tspan><tspan x="246.1" dy="15">0x060672D8-0x060685C4 + SHC 0x06068ED4-0x060693F8)</tspan></text>
+<rect x="105" y="290" width="322.1" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="266.1" y="308.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="266.1">Display, SBL DMA, and Cygnus Tail (movie_display.c</tspan><tspan x="266.1" dy="15">+ dma + fp/dp_bit, 0x060693F8-0x06074D60)</tspan></text>
+</svg>
+</div>
+</figure>
+<h2 id="subsystems">Subsystems</h2>
+<p>Resident platform and engine layer (<code>AAA.BIN</code> and <code>BRIGHT.BIN</code>):</p>
+<ul>
+<li><a href="systems--boot-and-overlays.html">Boot, High-WRAM memory map, and overlay dispatch</a>: cold startup, High-WRAM and Low-WRAM partitions, <code>0x06003FFE</code> overlay handoff, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/sbl/dma/csh.c#L24"><code>CSH_Init()</code></a> cache invalidation, and LZSS disc loading.</li>
+<li><a href="systems--rendering-and-vdp.html">Dual-SH2 3D rendering, VDP1 staging, and VDP2 scroll control</a>: <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/render.h#L46"><code>RenderTransform</code></a> command buffer (<code>0x06030000</code>), Master/Slave workers, opposite-end Gouraud staging, VDP1 VRAM partitioning (<code>0x25C00000</code>), VDP2 VBlank flush and cycle scheduling, dungeon tile culling, and brightness calibration.</li>
+<li><a href="systems--audio-and-adx.html">Spatial audio, SCSP 68000 sound driver, and CRI ADX streaming</a>: Sting 9-channel spatial SFX/ambient engine, <code>SDDRVSA.TSK</code> and <code>TES.BIN</code> sound-area mapping, SBL 68000 mailbox (<code>0x25A00700</code>), CRI ADX stream state machine, SCU-DSP and SH-2 <code>adx_unpack.S</code> decoders, and SCSP DSP de-emphasis filters.</li>
+</ul>
+<p>Gameplay overlay layer (<code>BRQ.BIN</code>):</p>
+<ul>
+<li><a href="systems--dungeon-generation.html">Procedural Neuro Tower floor generation and room fixtures</a>: 64×64 tile grid, 8×8 sector occupancy map, room chain builder, three-pass corridor linking and junction merging, lighting/wall/drop entries, and flare traps.</li>
+<li><a href="systems--actors-and-combat.html">Actor pools, combat math, status ticks, and script VMs</a>: static object/stats/effect/actor/entity/inventory pools, per-frame dispatch order, player movement and equipment clamping, contact damage and resistance rolls, actor bytecode VM, and modal event VM.</li>
+</ul>
+<p>Cinepak FMV and backup-RAM overlay layer (<code>CPK.BIN</code>):</p>
+<ul>
+<li><a href="systems--cinepak-and-movies.html">Cinepak FMV playback, dual-SH2 decoding, and backup UI</a>: 512 KiB VDP1 VRAM FILM ring buffer (<code>0x05C00000</code>), CRI ADX/PCM audio bridge (<code>0x25A67E80</code>), Cinepak 1.20 24-bit codebook/block decoding and dual-SH2 scheduler, SCU DSP copy microcode (<code>cpk_dsp.S</code>), Timer0/VBlank two-bank VDP2 blitting, 13-stream <code>.CAK</code> routing, and Saturn Backup RAM menu/ranking management.</li>
+</ul>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="../index.html">&larr; Title page</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="formats.html">2. Disc layout and binary formats &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

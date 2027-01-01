@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build identities and link contracts | Baroque Technical Reference</title>
+<meta name="description" content="Baroque&#39;s matching build is a big-endian SH-2 COFF build, not a generic C build.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/baroque/book/build-identities.html">
+<meta property="og:url" content="https://virtualonno.github.io/baroque/book/build-identities.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Build identities and link contracts | Baroque Technical Reference">
+<meta property="og:description" content="Baroque&#39;s matching build is a big-endian SH-2 COFF build, not a generic C build.">
+<meta property="og:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build identities and link contracts | Baroque Technical Reference">
+<meta name="twitter:description" content="Baroque&#39;s matching build is a big-endian SH-2 COFF build, not a generic C build.">
+<meta name="twitter:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Build identities and link contracts","description":"Baroque's matching build is a big-endian SH-2 COFF build, not a generic C build.","url":"https://virtualonno.github.io/baroque/book/build-identities.html","isPartOf":{"@type":"WebSite","name":"Baroque","url":"https://virtualonno.github.io/baroque/"},"image":"https://virtualonno.github.io/baroque/assets/social-preview.png","dateModified":"2027-01-01T06:37:05Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Baroque","item":"https://virtualonno.github.io/baroque/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Build identities and link contracts","item":"https://virtualonno.github.io/baroque/book/build-identities.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix B. Build identities and link contracts</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix B</p>
+<h1 id="build-identities-and-link-contracts">Build identities and link contracts</h1>
+</header>
+<section class="chapter-lead">
+<p>Baroque&#39;s matching build is a big-endian SH-2 COFF build, not a generic C build. The retail image is the authority for section boundaries, address classes, pool placement, and padding; the source and configuration reproduce those facts with the pinned Cygnus personalities.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#identity-matrix">Identity matrix</a></li>
+<li><a href="#sh-2-abi-and-scalar-model">SH-2 ABI and scalar model</a></li>
+<li><a href="#compiler-recipes">Compiler recipes</a></li>
+<li><a href="#section-architecture">Section architecture</a></li>
+<li><a href="#literal-pools-alignment-and-zero-fill">Literal pools, alignment, and zero fill</a></li>
+<li><a href="#bss-shiftability-contract">BSS shiftability contract</a></li>
+<li><a href="#modern-compiler-soundness">Modern-compiler soundness</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;B.&quot;;">
+<h2 id="identity-matrix">Identity matrix</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Component</th><th>Historical personality</th><th>Recipe</th><th>Role</th><th>Evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>Sting game code</td><td>Cygnus GNU SH <code>2.7-96Q3</code></td><td><code>-m2 -O2</code> unless a unit recipe overrides it</td><td>Resident <code>AAA</code>, <code>BRIGHT</code>, <code>BRQ</code>, and the game-owned part of <code>CPK</code></td><td>the target build manifest and matched image section maps</td></tr>
+<tr><td>Sega resident SBL</td><td>Cygnus GNU SH <code>2.7-95Q3</code>-consistent personality (rebuilt byte-exact with pinned <code>2.7-96Q3</code> tools)</td><td>SH-2 COFF ABI; the resident SBL units retain their recorded optimization level, including <code>-m2 -O0</code> driver units</td><td>CD-Block/GFS, task, interrupt, fixed/trig, DMA, SCL, SPR, PER, SND, and BIOS-facing support</td><td><code>docs/history.md</code>, <code>docs/assembly.md</code>, <code>src/AAA/sbl/</code>, <code>include/saturn/</code></td></tr>
+<tr><td>Cygnus runtime</td><td><code>2.7-96Q3</code> SH-1 multilib where recorded</td><td><code>-O2</code>, with <code>-fno-builtin</code> for the seven newlib units</td><td>newlib and libgcc members linked into the images</td><td>the target build manifest and <code>src/shared/cygnus/</code></td></tr>
+<tr><td>Cinepak 1.20 body</td><td>Period-compatible Cygnus SH-2 95Q3 reconstruction for the older CPK block</td><td><code>-m2 -O2 -fno-omit-frame-pointer</code>, zero pool fill</td><td>33 pre-October-1995 Cinepak units</td><td>the target build manifest and <code>docs/history.md</code></td></tr>
+<tr><td>15-bit Cinepak decoder callbacks</td><td>Hitachi SHC-consistent codegen, source not recovered</td><td>Retained SH-2 assembly; no claim that modern SHC reproduces the 1995 scheduler</td><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S#L29"><code>_cpk_expand_codebook16</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S#L519"><code>_cpk_draw_intra16</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S#L573"><code>_cpk_draw_inter16</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_decode16.S"><code>src/CPK/cpk/cpk_decode16.S</code></a>, <code>docs/assembly.md</code></td></tr>
+<tr><td>SCSP-DSP effect program</td><td>64-bit SCSP <code>MPRO</code> + <code>COEF</code> microprogram</td><td>Structured C macro data (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/SCSP/in_out.c"><code>src/SCSP/in_out.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/in_out.ld"><code>link/in_out.ld</code></a>)</td><td><code>IN_OUT.EXA</code> (<code>0x25A0B000</code>, pass-through + 6x CRI ADX de-emphasis)</td><td><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/SCSP/in_out.c"><code>src/SCSP/in_out.c</code></a>, <code>docs/kept-constructs.md</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The <code>2.7-95Q3</code> label belongs to Sega&#39;s resident SBL personality. It must not be silently substituted with the game-code <code>2.7-96Q3</code> label: the two personalities differ in instruction scheduling, delay-slot choices, and object padding. The reconstructed CPK 95Q3-compatible compiler is a separate, explicitly disclosed compatibility tool; it is not evidence that the SBL objects were rebuilt from the same source recipe.</p>
+<h2 id="sh-2-abi-and-scalar-model">SH-2 ABI and scalar model</h2>
+<p>All five declared retail images build through the big-endian SH-2 COFF toolchain (<code>IN_OUT.EXA</code> is data-only SCSP-DSP microcode at <code>0x25A0B000</code>, while the four SH-2 executables <code>AAA.BIN</code>, <code>BRIGHT.BIN</code>, <code>CPK.BIN</code>, and <code>BRQ.BIN</code> execute under the big-endian SH-2 ABI): arguments are passed in the SH-2 register/stack convention, return values occupy the ABI-defined registers, <code>int</code>-sized game scalars are 32 bits, and pointers are 32-bit addresses. The compiler emits SH-2 delay slots and places literal pools in reachable <code>.text</code> input sections. A pool is part of the matched object span, not an optional compiler artifact: changing a branch, alignment directive, or input-object order can move a pool and change every following address.</p>
+<p>The source therefore keeps narrow wrappers for <code>sts</code>/<code>lds</code>, <code>stc</code>/<code>ldc</code>, <code>trapa</code>, <code>mac.l</code>, cache control, BIOS vectors, and volatile hardware locations. Those contracts are declared in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/saturn/sh2.h"><code>include/saturn/sh2.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/saturn/hw.h"><code>include/saturn/hw.h</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/sys.h"><code>include/baroque/sys.h</code></a>; ordinary C expresses the surrounding state machines.</p>
+<h2 id="compiler-recipes">Compiler recipes</h2>
+<p>The default game recipe is:</p>
+<pre class="listing"><code class="language-text">cpp-sh-96q3.exe -&gt; cc1-sh-96q3.exe -m2 -O2 -&gt; as-sh-96q3.exe -&gt; ld-sh-96q3.exe
+</code></pre>
+<p>The checked-in configuration records the exceptions rather than hiding them in source:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Recipe</th><th>Flags</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td>default</td><td><code>-m2 -O2</code></td><td>Sting game units and ordinary SH-2 middleware</td></tr>
+<tr><td><code>cygnus-libc</code></td><td><code>-O2 -fno-builtin</code></td><td>Seven newlib units whose original object uses the SH-1 library personality</td></tr>
+<tr><td><code>cygnus-sh1</code></td><td><code>-O2</code></td><td>Thirteen SH-1 runtime units</td></tr>
+<tr><td><code>cdc</code></td><td><code>-m2 -O0</code></td><td>SBL CD-Block driver units</td></tr>
+<tr><td><code>sound</code></td><td><code>-m2 -O0</code></td><td>SBL sound and DSP bridge units</td></tr>
+<tr><td><code>peripheral</code></td><td><code>-m2 -O0</code></td><td>SBL SMPC peripheral sample</td></tr>
+<tr><td><code>cpk-display</code></td><td><code>-m2 -O0</code></td><td>Cinepak display bridge units</td></tr>
+<tr><td><code>cpk-pools</code></td><td><code>-m2 -O2</code>, zero pool fill</td><td>Cinepak units whose retail object has zero halfword pool padding</td></tr>
+<tr><td><code>cpk-95q3-sh</code></td><td><code>-m2 -O2 -fno-omit-frame-pointer</code>, zero pool fill</td><td>33 older Cinepak units</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>-m2 -O2</code> is therefore the dominant identity, not a universal switch. The recipe table in the target build manifest is the authoritative per-unit list.</p>
+<h2 id="section-architecture">Section architecture</h2>
+<p>The five flat images (<code>AAA.BIN</code>, <code>BRIGHT.BIN</code>, <code>CPK.BIN</code>, <code>BRQ.BIN</code>, and data-only <code>IN_OUT.EXA</code>) occupy up to three address classes:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Image</th><th>Load origin</th><th><code>.text</code> end</th><th><code>.data</code></th><th><code>.bss</code> contract</th></tr>
+</thead>
+<tbody>
+<tr><td><code>AAA.BIN</code></td><td><code>0x06004000</code></td><td><code>0x06023900</code></td><td><code>0x06023900..0x06025A48</code></td><td><code>0x06025A50..0x06056D9C</code></td></tr>
+<tr><td><code>BRIGHT.BIN</code></td><td><code>0x06058000</code></td><td><code>0x0605ABF0</code></td><td><code>0x0605ABF0..0x0605B8F8</code></td><td><code>0x0605B900..0x0605BE20</code></td></tr>
+<tr><td><code>CPK.BIN</code></td><td><code>0x06058000</code></td><td><code>0x06074D60</code></td><td><code>0x06074D60..0x060759E8</code></td><td><code>0x060759F0..0x060ED140</code></td></tr>
+<tr><td><code>BRQ.BIN</code></td><td><code>0x06058000</code></td><td><code>0x0608B860</code></td><td><code>0x0608B860..0x06096C6C</code></td><td><code>0x06096C70..0x060A36B4</code></td></tr>
+<tr><td><code>IN_OUT.EXA</code></td><td><code>0x25A0B000</code></td><td><code>0x25A0B540</code> (data-only)</td><td><code>0x25A0B000..0x25A0B540</code></td><td>none</td></tr>
+</tbody>
+</table>
+</div>
+<p><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/aaa.ld"><code>link/aaa.ld</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/bright.ld"><code>link/bright.ld</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/cpk.ld"><code>link/cpk.ld</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/brq.ld"><code>link/brq.ld</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/in_out.ld"><code>link/in_out.ld</code></a> preserve this order. <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/aaa_syms.ld"><code>link/aaa_syms.ld</code></a> is the frozen resident export bridge consumed by all three primary overlays. The primary overlay origin is <code>0x06058000</code>; the secondary stage-overlay origin is <code>0x060B8000</code> after decompression.</p>
+<p>All resident and overlay <code>.bss</code> storage is C-owned and relocatable (<code>+0x100</code> shift-check passes all five executables); <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/aaa.ld"><code>link/aaa.ld</code></a> retains only <code>_g_spr_dma_table = 0x060FC000</code> for the fixed hardware DMA arena, and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/cpk.ld"><code>link/cpk.ld</code></a> derives <code>_g_cpk_slv_func_uc</code> relatively from <code>_g_cpk_slv_func + 0x20000000</code>. BSS ordering and alignment gaps preserve retail layout.</p>
+<h2 id="literal-pools-alignment-and-zero-fill">Literal pools, alignment, and zero fill</h2>
+<p>SH-2 <code>mova</code> and PC-relative loads constrain literal-pool reach. The pool remains in the same input <code>.text</code> object as the referencing routine when the retail object does so. Halfword-ending object boundaries use zero fill where the retail COFF object uses <code>0x0000</code>; ordinary GNU SH alignment otherwise emits the SH <code>nop</code> halfword <code>0x0009</code>. The documented <code>.balignw 4, 0</code> sites and CPK zero-pool recipes are therefore byte-identity controls, not style preferences.</p>
+<p>The same rule applies to embedded SCU-DSP words: <code>g_adx_dsp_program</code> is initialized data in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/codec/adx_data.inc"><code>src/AAA/codec/adx_data.inc</code></a>, while the CPK DSP program is a <code>.text</code> payload in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/cpk/cpk_dsp.S"><code>src/CPK/cpk/cpk_dsp.S</code></a>. Their word order, endianness, and trailing zero words are part of the executable identity.</p>
+<h2 id="bss-shiftability-contract">BSS shiftability contract</h2>
+<p>The <code>+0x100</code> test is an origin-only verification, not a source rewrite and not a permission to edit a linker script. For each of the five images, a verification harness may relink a private copy with the image origin shifted by <code>0x100</code>, then classify every changed address:</p>
+<ol>
+<li>C-owned <code>.text</code>, <code>.data</code>, <code>.bss</code>, local pools, and internal relocations must move by exactly <code>+0x100</code>.</li>
+<li>Hardware, BIOS, MMIO, uncached aliases, and deliberately shared work arenas must remain fixed.</li>
+<li>Resident imports in an overlay must remain at the resident <code>AAA</code> addresses; only the overlay-owned sections shift.</li>
+<li>Startup descriptors, section ends, alignment gaps, and BSS ordering must move consistently with the shifted image.</li>
+<li>Any old C-owned address, unexplained absolute relocation, changed gap, or stale descriptor fails the check.</li>
+</ol>
+<p>This test verifies relocation classification and storage ownership. It does not authorize changing <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/aaa.ld"><code>link/aaa.ld</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/cpk.ld"><code>link/cpk.ld</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/brq.ld"><code>link/brq.ld</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/bright.ld"><code>link/bright.ld</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/in_out.ld"><code>link/in_out.ld</code></a>, or the BSS anchors in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/aaa_syms.ld"><code>link/aaa_syms.ld</code></a>.</p>
+<h2 id="modern-compiler-soundness">Modern-compiler soundness</h2>
+<p>The modern compiler pass is a host-side soundness check, not a replacement build. Clang runs natively via the <code>saturn</code> provider&#39;s 32-bit big-endian <code>cygnus-sh2</code> profile across all 474 C translation units in <code>BRIGHT</code>, <code>AAA</code>, <code>CPK</code>, <code>BRQ</code>, and <code>IN_OUT</code> with zero compile errors and zero <code>strict_aliasing</code> findings; it must not be used to claim SH-2 bytes, delay slots, or volatile ordering.</p>
+<p>The soundness review covers:</p>
+<ul>
+<li>C syntax and declarations under the modern compiler profile;</li>
+<li>explicit 32-bit address conversions and function-pointer tables;</li>
+<li>volatile MMIO and uncached aliases;</li>
+<li>inline SH-2 wrappers in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/saturn/sh2.h"><code>include/saturn/sh2.h</code></a>;</li>
+<li><code>-Werror</code> only for diagnostics that describe a genuine source defect, never for a deliberate Saturn-width contract.</li>
+</ul>
+<p>A successful modern pass proves that the documented C model is reviewable by a current compiler. The pinned Cygnus build remains the only byte-identity authority.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> the target build manifest records all five origins, section ends, compiler personality, and modern-compiler profile; the assembly-unit manifest records the assembly spans; <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/aaa.ld"><code>link/aaa.ld</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/bright.ld"><code>link/bright.ld</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/cpk.ld"><code>link/cpk.ld</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/brq.ld"><code>link/brq.ld</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/in_out.ld"><code>link/in_out.ld</code></a> record the section order and BSS cursors; <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/start.S"><code>src/AAA/start.S</code></a> consumes the resident descriptors.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="building.html">&larr; A. Building and checking the images</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="names.html">C. Naming conventions and symbol provenance &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

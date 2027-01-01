@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naming conventions and symbol provenance | Baroque Technical Reference</title>
+<meta name="description" content="Byte-exact compilation cannot recover original local spelling, internal helper names, or translation-unit filenames from stripped SH COFF flat binaries.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/baroque/book/names.html">
+<meta property="og:url" content="https://virtualonno.github.io/baroque/book/names.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Naming conventions and symbol provenance | Baroque Technical Reference">
+<meta property="og:description" content="Byte-exact compilation cannot recover original local spelling, internal helper names, or translation-unit filenames from stripped SH COFF flat binaries.">
+<meta property="og:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Naming conventions and symbol provenance | Baroque Technical Reference">
+<meta name="twitter:description" content="Byte-exact compilation cannot recover original local spelling, internal helper names, or translation-unit filenames from stripped SH COFF flat binaries.">
+<meta name="twitter:image" content="https://virtualonno.github.io/baroque/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Naming conventions and symbol provenance","description":"Byte-exact compilation cannot recover original local spelling, internal helper names, or translation-unit filenames from stripped SH COFF flat binaries.","url":"https://virtualonno.github.io/baroque/book/names.html","isPartOf":{"@type":"WebSite","name":"Baroque","url":"https://virtualonno.github.io/baroque/"},"image":"https://virtualonno.github.io/baroque/assets/social-preview.png","dateModified":"2027-01-01T06:37:05Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Baroque","item":"https://virtualonno.github.io/baroque/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Naming conventions and symbol provenance","item":"https://virtualonno.github.io/baroque/book/names.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix C. Naming conventions and symbol provenance</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix C</p>
+<h1 id="naming-conventions-and-symbol-provenance">Naming conventions and symbol provenance</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;C.&quot;;">
+<p>Byte-exact compilation cannot recover original local spelling, internal helper names, or translation-unit filenames from stripped SH COFF flat binaries. Every symbol in this repository therefore belongs to one of four explicit provenance tiers, separating strings and API spellings evidenced by the retail disc or period libraries from descriptive names chosen here.</p>
+<h2 id="evidence-embedded-in-the-retail-disc">Evidence embedded in the retail disc</h2>
+<p>The four primary SH-2 executables carry no symbol tables, and only a small set of ASCII strings survive inside them and the accompanying disc binaries:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Binary</th><th>Offset / VA</th><th>Embedded string</th><th>What it establishes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>IP.BIN</code></td><td><code>+0x0000</code>, <code>+0x1748</code></td><td><code>SEGA SEGASATURN</code>, <code>T-33901G</code>, <code>V1.004</code>, <code>19980410</code>, <code>BAROQUE</code>, <code>Heap and stack collision</code></td><td>Release identity, peripherals (<code>JE</code>), and Cygnus <code>sbrk</code> runtime in <code>SYS_INIT</code></td></tr>
+<tr><td><code>AAA.BIN</code></td><td><code>0x06018040</code></td><td><code>GFS_SBL Version 2.14 1997-04-11</code></td><td>Sega Basic Library Game File System release and date</td></tr>
+<tr><td><code>AAA.BIN</code></td><td><code>0x06023544</code></td><td><code>Heap and stack collision</code></td><td>Cygnus newlib <code>syscalls.c</code> (<code>sbrk</code>) diagnostic string</td></tr>
+<tr><td><code>CPK.BIN</code></td><td><code>0x06058DB0–0x06058E47</code></td><td><code>DEMO.CAK</code> through <code>TITLE01.CAK</code> (13 names)</td><td>Exact <code>.CAK</code> movie filenames referenced by <code>g_cpk_movie_names[]</code></td></tr>
+<tr><td><code>CPK.BIN</code></td><td><code>0x0605C3AC</code>, <code>0x06075158</code></td><td><code>BAROQUE___1</code>, <code>BAROQUE___0</code></td><td>Saturn Backup RAM save filename templates</td></tr>
+<tr><td><code>CPK.BIN</code></td><td><code>0x060632B4</code>, <code>0x060664A4</code></td><td><code>CPK Version 1.20 1995-10-05</code>, <code>cpkd_sys_start</code></td><td>Sega Cinepak 1.20 library release, date, and debug tag</td></tr>
+<tr><td><code>BRQ.BIN</code></td><td><code>0x06096C48</code></td><td><code>BAROQUE___0</code></td><td>Backup RAM save filename template (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRQ/save/save_slots.inc"><code>src/BRQ/save/save_slots.inc</code></a>)</td></tr>
+<tr><td><code>SDDRVSA.TSK</code></td><td><code>+0x1022</code></td><td><code>Ver- 2.09 &lt;&lt; SEGASATURN &gt;&gt;Mon Jun 30 1997 14:33</code></td><td>Sega Saturn 68000 sound driver release and build timestamp</td></tr>
+<tr><td><code>IN_OUT.EXA</code></td><td><code>+0x0000</code></td><td><code>in_out.EXB</code></td><td>SCSP DSP effect binary identifier</td></tr>
+<tr><td><code>ENE00.BIN</code></td><td><code>+0x0006</code></td><td><code>Over Lay TEST PROGRAM</code></td><td>Unreferenced SH-2 overlay test stub (<a href="findings.html">findings.md</a>)</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="four-provenance-tiers">Four provenance tiers</h2>
+<p>Across the four executables&#39; symbol tables (1,062 routines in <code>AAA</code>, 72 in <code>BRIGHT</code>, 462 in <code>CPK</code>, and 938 in <code>BRQ</code>, with shared runtime and text routines compiled into multiple overlays), names divide into four source-evidence tiers:</p>
+<ul>
+<li>Cygnus GNU C, newlib, and libgcc runtime (156 executable-table routine entries across <code>AAA</code>, <code>CPK</code>, and <code>BRQ</code>) keep exact FSF and Cygnus spellings verified directly against period <code>LIBC.A</code> and <code>LIBGCC.A</code> archive members (<code>memcpy</code>, <code>memset</code>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/strncpy.c#L4"><code>strncpy</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/memcmp.c#L6"><code>memcmp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/strncmp.c#L6"><code>strncmp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/malloc.c#L4"><code>malloc</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/mallocr.c#L49"><code>_malloc_r</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/abort.c#L4"><code>abort</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/atexit.c#L4"><code>atexit</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/raise.c#L4"><code>raise</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/cygnus/sbrkr.c#L6"><code>_sbrk_r</code></a>, <code>_signal_r</code>, <code>___ashiftrt_r4_*</code>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/lib1funcs.S#L783"><code>___sdivsi3</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/lib1funcs.S#L881"><code>___udivsi3</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/lib1funcs.S#L749"><code>___mulsi3</code></a>, <code>__muldi3</code>, <code>__lshrdi3</code>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/fp_bit.c#L64"><code>FP_PACK</code></a>/<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/fp_bit.c#L173"><code>FP_UNPACK</code></a> emitting <code>_pack_d</code>/<code>_unpack_d</code> and <code>_pack_f</code>/<code>_unpack_f</code>).</li>
+<li>Sega Basic Library and CRI middleware public interfaces follow Sega Saturn SBL 6.01, Cinepak 1.20, and CRI ADX conventions (<code>GFS_</code> 216 routines, <code>SCL_</code> 107 in <code>AAA</code> plus 13 in <code>BRIGHT</code> and 22 in <code>BRQ</code>, <code>CDC_</code> 82, <code>SND_</code> 46, <code>PER_</code> 35, <code>TASK_</code> 27, <code>DMA_</code> 25 in <code>AAA</code> plus 2 each in <code>BRIGHT</code>/<code>CPK</code>, <code>SPR_</code> 25, <code>MTH_</code> 19, <code>DSP_</code> 6, <code>INT_</code> 4, <code>FIX_</code> 3, <code>CSH_</code> 2, <code>CPK_</code> 54 in <code>CPK</code>, and <code>adx*</code> 290 in <code>AAA</code>). Internal helpers inside those libraries (<code>cpk_*</code>, <code>adxb_*</code>, <code>adxs_*</code>, <code>adxsnd_*</code>, <code>gfs_*</code>) carry descriptive names based on their observed data structures and state machines, so a library prefix alone does not claim original internal spelling.</li>
+<li>Sting resident and overlay routines (110 <code>aaa_*</code> in <code>AAA</code>, 37 overlay and text helpers in <code>BRIGHT</code>, 358 <code>cpk_*</code> in <code>CPK</code> covering both Sting&#39;s movie/backup UI and Cinepak internals, and 850 <code>brq_*</code> in <code>BRQ</code>) carry descriptive names grounded in demonstrated inputs, state mutations, hardware registers, and callers.</li>
+<li>File-global and cross-unit data symbols use <code>g_</code> plus a subsystem prefix (<code>g_aaa_*</code>, <code>g_brq_*</code>, <code>g_cpk_*</code>, <code>g_adx_*</code>, <code>g_scl_*</code>, <code>g_spr_*</code>, <code>g_per_*</code>, <code>g_scu_*</code>, <code>g_dma_*</code>); file-local statics in single-file overlays such as <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/BRIGHT/bright_main.c"><code>src/BRIGHT/bright_main.c</code></a> use <code>s_</code> (<code>s_load_list</code>, <code>s_work_ram</code>). Shared work RAM pointers and struct types (<a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/sys.h#L63"><code>BaroqueWorkRam</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_save.h#L81"><code>BrqSaveWork</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/CPK/movie/backup.h#L28"><code>CpkBackup</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/brq_render.h#L87"><code>BrqFixtureSet</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/render.h#L46"><code>RenderTransform</code></a>) reflect the field layouts proven by matched readers and writers.</li>
+</ul>
+<h2 id="sh-coff-symbol-prefixes-and-cross-overlay-bindings">SH COFF symbol prefixes and cross-overlay bindings</h2>
+<p>The Cygnus SH COFF toolchain prepends a single leading underscore <code>_</code> to every C external identifier:</p>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c#L17"><code>aaa_entry</code></a> in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/boot.c"><code>src/AAA/boot.c</code></a> appears as <code>_aaa_entry</code> in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/aaa.ld"><code>link/aaa.ld</code></a> and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/AAA/start.S"><code>src/AAA/start.S</code></a>.</li>
+<li>Runtime helpers whose C or assembly names already begin with <code>_</code> or <code>__</code> accumulate an additional underscore in COFF object tables and linker scripts (for example <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/lib1funcs.S#L749"><code>___mulsi3</code></a>, <code>___ashiftrt_r4_1</code>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/lib1funcs.S#L783"><code>___sdivsi3</code></a> in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/src/shared/cygnus/lib1funcs.S"><code>src/shared/cygnus/lib1funcs.S</code></a> and <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/aaa.ld"><code>link/aaa.ld</code></a>).</li>
+<li>Aliases in linker scripts (<code>_alias = ABSOLUTE(_target);</code>) assign a second spelling to an existing address without emitting a second copy of the routine or datum.</li>
+</ul>
+<p>All three overlays (<code>BRIGHT.BIN</code>, <code>CPK.BIN</code>, and <code>BRQ.BIN</code>) share load base <code>0x06058000</code> and import resident services from <code>AAA.BIN</code> through <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/link/aaa_syms.ld"><code>link/aaa_syms.ld</code></a>, which exports 943 absolute SH COFF symbols (<code>INCLUDE &quot;link/aaa_syms.ld&quot;</code>). Cross-overlay declarations in <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/sys.h"><code>include/baroque/sys.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/baroque/blob/master/include/baroque/adx.h"><code>include/baroque/adx.h</code></a>, and <code>include/saturn/*.h</code> must match <code>AAA.BIN</code>&#39;s exact symbol spelling, parameter types, and calling convention even when the importing overlay defines no body of its own. Always qualify an overlay virtual address with its executable name (<code>BRIGHT</code>, <code>CPK</code>, or <code>BRQ</code>), and prefer describing a verified operation over inventing lore or untranslated game terms.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="build-identities.html">&larr; B. Build identities and link contracts</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="assembly.html">D. Assembly provenance &rarr;</a>
+</footer>
+</main>
+</body>
+</html>
